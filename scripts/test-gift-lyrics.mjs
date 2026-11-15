@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {parseLrc,parseTimestampedLyrics,lyricAtTime,parseWordLyrics,wordLyricAtTime} from '../mot-goc-nho/lyrics-timing.js';
+import {parseLrc,parseTimestampedLyrics,lyricAtTime,parseWordLyrics,wordLyricAtTime} from '../vo-thi-hang/lyrics-timing.js';
 
 let count=0;
 function check(name,run){run();count++;console.log(`PASS ${name}`);}

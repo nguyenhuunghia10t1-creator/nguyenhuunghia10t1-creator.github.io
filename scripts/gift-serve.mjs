@@ -76,6 +76,6 @@ createServer(async (request, response) => {
     finish(error.code === 'ENOENT' || error.code === 'ENOTDIR' ? 404 : 400, 'File not available');
   }
 }).listen(Number(requestedPort), '127.0.0.1', () => {
-  console.log(`Local preview: http://127.0.0.1:${requestedPort}/mot-goc-nho/`);
+  console.log(`Local preview: http://127.0.0.1:${requestedPort}/vo-thi-hang/`);
   console.log('Document root is the repository only; private sibling files are not served.');
 });

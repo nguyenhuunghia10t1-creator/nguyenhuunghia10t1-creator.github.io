@@ -3,14 +3,15 @@ import { readFile, writeFile, rename, lstat, mkdir, access } from 'node:fs/promi
 import { realpathSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { decryptLetter, encryptLetter, normalizeAccount, normalizePassword } from '../mot-goc-nho/crypto.js';
+import { decryptLetter, encryptLetter, normalizeAccount, normalizePassword } from '../vo-thi-hang/crypto.js';
 
 if (!globalThis.crypto?.subtle) globalThis.crypto = webcrypto;
 
 const repositoryRoot = realpathSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'));
-const publicEnvelopePath = path.join(repositoryRoot, 'mot-goc-nho', 'letter.enc.json');
+const publicEnvelopePath = path.join(repositoryRoot, 'vo-thi-hang', 'letter.enc.json');
+const publicSecretPath = path.join(repositoryRoot, 'vo-thi-hang', 'secret.enc.json');
 const alphabet = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-const usage = 'Usage: node scripts/gift-tools.mjs <init|encrypt|rekey|verify> --private-dir ../private';
+const usage = 'Usage: node scripts/gift-tools.mjs <init|encrypt|rekey|verify|encrypt-secret|verify-secret> --private-dir ../private';
 
 function isWithin(candidate, directory) {
   const relative = path.relative(directory, candidate);
@@ -79,7 +80,7 @@ async function atomicWrite(filename, contents, mode = 0o600) {
 
 async function run() {
   const [command, option, privateArgument, ...extra] = process.argv.slice(2);
-  if (!['init', 'encrypt', 'rekey', 'verify'].includes(command) || option !== '--private-dir' || !privateArgument || extra.length) {
+  if (!['init', 'encrypt', 'rekey', 'verify', 'encrypt-secret', 'verify-secret'].includes(command) || option !== '--private-dir' || !privateArgument || extra.length) {
     throw new Error(usage);
   }
   const requestedDirectory = path.resolve(process.cwd(), privateArgument);
@@ -98,6 +99,37 @@ async function run() {
   const previousCredentials = command === 'init' ? undefined : await readCredentials(credentialsPath);
   if (command === 'init' && await exists(credentialsPath)) throw new Error('credentials.json already exists; use encrypt or rekey.');
   const credentials = command === 'init' || command === 'rekey' ? newCredentials(previousCredentials) : previousCredentials;
+  const secretPath = await privateFile(privateDirectory, 'secret-note.txt', false);
+  const hasSecretSource = await exists(secretPath);
+  let secretBytes, secretText, secretEnvelope;
+  if (hasSecretSource) {
+    secretBytes = await readFile(secretPath);
+    try { secretText = new TextDecoder('utf-8', {fatal:true,ignoreBOM:true}).decode(secretBytes); }
+    catch { throw new Error('secret-note.txt must contain valid UTF-8 text.'); }
+    const length = Array.from(new Intl.Segmenter('vi',{granularity:'grapheme'}).segment(secretText.trim())).length;
+    if (!length || length > 160) throw new Error('secret-note.txt must contain 1 to 160 grapheme clusters for the small scene area.');
+  } else if (await exists(publicSecretPath)) {
+    throw new Error('Private secret-note.txt is required to keep the existing encrypted note in sync.');
+  }
+  const secretAccount = `${normalizeAccount(credentials.account)}:secret`;
+  const verifySecret = async () => {
+    if (!hasSecretSource) throw new Error('Missing private file: secret-note.txt');
+    let encrypted;
+    try { encrypted = JSON.parse(await readFile(publicSecretPath,'utf8')); }
+    catch { throw new Error('The public encrypted note cannot be read or parsed.'); }
+    const result = await decryptLetter(encrypted,secretAccount,credentials.password);
+    if (!Buffer.from(result,'utf8').equals(secretBytes)) throw new Error('Encrypted note differs from its private source.');
+  };
+  if (command === 'verify-secret') {
+    await verifySecret();console.log('PASS: encrypted note matches its private source. No plaintext was printed.');return;
+  }
+  if (command === 'encrypt-secret') {
+    if (!hasSecretSource) throw new Error('Missing private file: secret-note.txt');
+    secretEnvelope = await encryptLetter(secretText,secretAccount,credentials.password);
+    if (!Buffer.from(await decryptLetter(secretEnvelope,secretAccount,credentials.password),'utf8').equals(secretBytes)) throw new Error('Note round-trip validation failed.');
+    await atomicWrite(publicSecretPath,`${JSON.stringify(secretEnvelope,null,2)}\n`,0o644);
+    console.log('PASS: saved encrypted note only; the main letter and credentials were not changed.');return;
+  }
 
   if (command === 'verify') {
     let envelope;
@@ -105,6 +137,7 @@ async function run() {
     catch { throw new Error('The public encrypted letter cannot be read or parsed.'); }
     const opened = await decryptLetter(envelope, credentials.account, credentials.password);
     if (!Buffer.from(opened, 'utf8').equals(originalBytes)) throw new Error('Verification failed: decrypted UTF-8 bytes differ from the private source.');
+    if (hasSecretSource) await verifySecret();
     console.log('PASS: encrypted letter matches the private source exactly. No plaintext was printed.');
     return;
   }
@@ -112,6 +145,10 @@ async function run() {
   const envelope = await encryptLetter(plaintext, credentials.account, credentials.password);
   if (!Buffer.from(await decryptLetter(envelope, credentials.account, credentials.password), 'utf8').equals(originalBytes)) {
     throw new Error('Round-trip validation failed; no files were changed.');
+  }
+  if (hasSecretSource) {
+    secretEnvelope=await encryptLetter(secretText,secretAccount,credentials.password);
+    if (!Buffer.from(await decryptLetter(secretEnvelope,secretAccount,credentials.password),'utf8').equals(secretBytes)) throw new Error('Note round-trip validation failed; no files were changed.');
   }
   await mkdir(path.dirname(publicEnvelopePath), { recursive: true });
   if (command === 'rekey') {
@@ -123,9 +160,11 @@ async function run() {
     const candidatePath = await privateFile(privateDirectory, 'credentials.pending.json', false);
     await atomicWrite(candidatePath, `${JSON.stringify(credentials, null, 2)}\n`);
     await atomicWrite(publicEnvelopePath, `${JSON.stringify(envelope, null, 2)}\n`, 0o644);
+    if (secretEnvelope) await atomicWrite(publicSecretPath,`${JSON.stringify(secretEnvelope,null,2)}\n`,0o644);
     await rename(candidatePath, credentialsPath);
   } else {
     await atomicWrite(publicEnvelopePath, `${JSON.stringify(envelope, null, 2)}\n`, 0o644);
+    if (secretEnvelope) await atomicWrite(publicSecretPath,`${JSON.stringify(secretEnvelope,null,2)}\n`,0o644);
   }
   console.log(`PASS: saved ${path.relative(repositoryRoot, publicEnvelopePath)}.`);
   console.log('Private source and opening details remain outside the repository. No credentials were printed.');

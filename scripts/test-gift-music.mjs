@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { parseMusicSource, createMusic } from '../mot-goc-nho/music.js';
+import { parseMusicSource, createMusic } from '../vo-thi-hang/music.js';
 
 let checks = 0;
 function check(name, fn) {
@@ -7,7 +7,7 @@ function check(name, fn) {
   checks += 1;
   console.log(`PASS ${name}`);
 }
-const base = 'https://verdefsoft.me/mot-goc-nho/';
+const base = 'https://verdefsoft.me/vo-thi-hang/';
 const mp3 = (sourceUrl, extra = {}) => parseMusicSource({ sourceType: 'mp3', sourceUrl, ...extra }, base);
 const youtube = (sourceUrl) => parseMusicSource({ sourceType: 'youtube', sourceUrl }, base);
 
@@ -21,7 +21,7 @@ check('relative MP3 stays inside the deployed gift URL', () => {
   assert.equal(mp3('assets/Bài hát.MP3').status, 'ready');
 });
 check('local development allows relative files on HTTP', () => {
-  assert.equal(parseMusicSource({ sourceType: 'mp3', sourceUrl: './assets/music.mp3' }, 'http://localhost:4186/mot-goc-nho/').status, 'ready');
+  assert.equal(parseMusicSource({ sourceType: 'mp3', sourceUrl: './assets/music.mp3' }, 'http://localhost:4186/vo-thi-hang/').status, 'ready');
 });
 check('direct HTTPS and signed extensionless audio endpoints are accepted', () => {
   assert.equal(mp3('https://audio.example.com/song.mp3?token=example').status, 'ready');

@@ -60,6 +60,7 @@ function associatedData(account) {
   if (!normalized || normalized.length > 128) {
     throw failure('Thông tin mở thư chưa đúng. Em kiểm tra lại nhé.', 'OPEN_FAILED');
   }
+  // Stable encryption identifier, independent of the page URL.
   return encoder.encode(`mot-goc-nho:v${VERSION}:${normalized}`);
 }
 

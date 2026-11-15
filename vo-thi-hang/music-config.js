@@ -19,6 +19,9 @@
 // Tắt hoàn toàn: enabled: false. Không có ô thay link dành cho khách xem.
 // volume: từ 0 đến 1; 0.25 = 25%. Một số điện thoại dùng âm lượng hệ thống.
 // loop: true để lặp. Khoảng nghỉ giữa hai vòng còn phụ thuộc tệp/nguồn phát.
+// reactivityUrl: dữ liệu năng lượng tạo từ đúng MP3 để cây hòa theo nhạc.
+// Nếu thay bài, tạo lại music-energy.json theo README hoặc để chuỗi rỗng.
+// Đây chỉ là hiệu ứng hình ảnh; không đổi hoặc tạo thêm nguồn âm thanh.
 //
 // ĐỂ NGƯỜI NHẬN NGHE BÀI MỚI: sửa tệp này, thêm tệp MP3 nếu có, commit và
 // push lên repository; đợi GitHub Pages triển khai xong rồi kiểm tra URL thật.
@@ -30,6 +33,7 @@ export const musicConfig = Object.freeze({
   title: 'Thanh Tân',
   volume: 0.25,
   loop: true,
+  reactivityUrl: './assets/music-energy.json',
 });
 
 export default musicConfig;

@@ -22,7 +22,7 @@ function git(arguments_, input) {
 function forbidden(name) {
   const normalized = name.replaceAll('\\', '/');
   return /(^|\/)(?:private|\.private|screenshots|playwright-report|test-results|traces)(\/|$)/iu.test(normalized)
-    || /(?:^|\/)(?:credentials(?:\.[^/]*)?\.json|letter\.(?:txt|md)|\.env(?:\.[^/]*)?)$/iu.test(normalized)
+    || /(?:^|\/)(?:credentials(?:\.[^/]*)?\.json|letter\.(?:txt|md)|secret-note\.(?:txt|md)|\.env(?:\.[^/]*)?)$/iu.test(normalized)
     || /\.(?:map|har)$/iu.test(normalized);
 }
 function patternsFor(secrets) {
@@ -87,6 +87,12 @@ try {
   // checked; passwords and every plaintext paragraph are always checked.
   const privateIdentifier = credentials.account.length >= 8 ? credentials.account : '';
   const secrets = [letter, letter.trimEnd(), ...letter.split(/\r?\n/u).filter(line => line.trim()), privateIdentifier, credentials.password, credentials.password.toLowerCase(), canonicalPassword, canonicalPassword.toLowerCase()];
+  try {
+    const note=await readPrivate('secret-note.txt');
+    secrets.push(note,note.trimEnd(),...note.split(/\r?\n/u).filter(line=>line.trim()));
+  } catch (error) {
+    if(error.code!=='ENOENT')throw error;
+  }
   const patterns = patternsFor(secrets);
   const filenames = git(['ls-files', '--cached', '--others', '--exclude-standard', '-z']).toString('utf8').split('\0').filter(Boolean);
   for (const name of new Set(filenames)) {

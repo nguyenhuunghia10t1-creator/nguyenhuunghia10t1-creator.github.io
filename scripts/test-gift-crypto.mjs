@@ -8,7 +8,7 @@ import { realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { decryptLetter, encryptLetter, normalizeAccount, normalizePassword, validateEnvelope } from '../mot-goc-nho/crypto.js';
+import { decryptLetter, encryptLetter, normalizeAccount, normalizePassword, validateEnvelope } from '../vo-thi-hang/crypto.js';
 
 if (!globalThis.crypto?.subtle) globalThis.crypto = webcrypto;
 
@@ -90,9 +90,9 @@ test('CLI init, verify, editing and rekeying keep source and credentials outside
   const actualRepository = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   try {
     await mkdir(path.join(fixtureRepository, 'scripts'), { recursive: true });
-    await mkdir(path.join(fixtureRepository, 'mot-goc-nho'), { recursive: true });
+    await mkdir(path.join(fixtureRepository, 'vo-thi-hang'), { recursive: true });
     await mkdir(privateDirectory);
-    for (const relative of ['scripts/gift-tools.mjs', 'mot-goc-nho/crypto.js']) {
+    for (const relative of ['scripts/gift-tools.mjs', 'vo-thi-hang/crypto.js']) {
       await copyFile(path.join(actualRepository, relative), path.join(fixtureRepository, relative));
     }
     await writeFile(path.join(fixtureRepository, 'package.json'), '{"type":"module"}\n');
@@ -106,19 +106,32 @@ test('CLI init, verify, editing and rekeying keep source and credentials outside
     assert.equal(initialized.stdout.includes(source), false);
     assert.match((await run('verify')).stdout, /PASS/u);
     await assert.rejects(run('init'), (error) => error.stderr.includes('already exists'));
-    await assert.rejects(run('encrypt', 'mot-goc-nho'), (error) => error.stderr.includes('must be outside'));
+    await assert.rejects(run('encrypt', 'vo-thi-hang'), (error) => error.stderr.includes('must be outside'));
     await assert.rejects(run('encrypt', '..'), (error) => error.stderr.includes('not inside it or its parent'));
 
     await writeFile(path.join(privateDirectory, 'letter.txt'), `${source}Thay đổi phục vụ kiểm thử.\n`);
     await run('encrypt');
     assert.match((await run('verify')).stdout, /PASS/u);
+    const note='A synthetic private note for this isolated test.';
+    const letterBeforeNote=await readFile(path.join(fixtureRepository,'vo-thi-hang','letter.enc.json'));
+    await writeFile(path.join(privateDirectory,'secret-note.txt'),note);
+    const noteResult=await run('encrypt-secret');
+    assert.equal(noteResult.stdout.includes(note),false);
+    assert.deepEqual(await readFile(path.join(fixtureRepository,'vo-thi-hang','letter.enc.json')),letterBeforeNote);
+    const noteEnvelope=JSON.parse(await readFile(path.join(fixtureRepository,'vo-thi-hang','secret.enc.json'),'utf8'));
+    assert.equal(await decryptLetter(noteEnvelope,`${credentials.account}:secret`,credentials.password),note);
+    await assert.rejects(decryptLetter(noteEnvelope,credentials.account,credentials.password),{code:'OPEN_FAILED'});
+    assert.match((await run('verify-secret')).stdout,/PASS/u);
     await run('rekey');
     const rekeyed = JSON.parse(await readFile(credentialsPath, 'utf8'));
     assert.equal(rekeyed.account, credentials.account);
     assert.notEqual(rekeyed.password, credentials.password);
     assert.match(rekeyed.password, /^[0-9A-HJKMNP-TV-Z]{5}(?:-[0-9A-HJKMNP-TV-Z]{5}){3}$/u);
     assert.match((await run('verify')).stdout, /PASS/u);
-    const publicEnvelope = JSON.parse(await readFile(path.join(fixtureRepository, 'mot-goc-nho', 'letter.enc.json'), 'utf8'));
+    const rotatedNote=JSON.parse(await readFile(path.join(fixtureRepository,'vo-thi-hang','secret.enc.json'),'utf8'));
+    assert.equal(await decryptLetter(rotatedNote,`${rekeyed.account}:secret`,rekeyed.password),note);
+    await assert.rejects(decryptLetter(rotatedNote,`${credentials.account}:secret`,credentials.password),{code:'OPEN_FAILED'});
+    const publicEnvelope = JSON.parse(await readFile(path.join(fixtureRepository, 'vo-thi-hang', 'letter.enc.json'), 'utf8'));
     await assert.rejects(decryptLetter(publicEnvelope, credentials.account, credentials.password), { code: 'OPEN_FAILED' });
     assert.equal(JSON.stringify(publicEnvelope).includes(source), false);
     assert.equal(JSON.stringify(publicEnvelope).includes(rekeyed.password), false);
@@ -127,7 +140,7 @@ test('CLI init, verify, editing and rekeying keep source and credentials outside
     await writeFile(credentialsPath, JSON.stringify(custom));
     await run('encrypt');
     assert.match((await run('verify')).stdout, /PASS/u);
-    const customEnvelope = JSON.parse(await readFile(path.join(fixtureRepository, 'mot-goc-nho', 'letter.enc.json'), 'utf8'));
+    const customEnvelope = JSON.parse(await readFile(path.join(fixtureRepository, 'vo-thi-hang', 'letter.enc.json'), 'utf8'));
     assert.equal(await decryptLetter(customEnvelope, ' owner-example ', ' 2468 1357\n'), `${source}Thay đổi phục vụ kiểm thử.\n`);
     await assert.rejects(decryptLetter(customEnvelope, rekeyed.account, rekeyed.password), {code:'OPEN_FAILED'});
     await writeFile(credentialsPath, JSON.stringify({...custom,password:'1234567'}));

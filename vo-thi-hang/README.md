@@ -1,6 +1,8 @@
 # Một góc nhỏ gửi em — hướng dẫn riêng cho người quản lý mã nguồn
 
-Trang tĩnh độc lập ở `/mot-goc-nho/`. Không đưa đường dẫn vào trang chủ, menu hoặc sitemap. Không thay `CNAME`, DNS hoặc cơ chế GitHub Pages đang hoạt động.
+Trang tĩnh độc lập ở `/vo-thi-hang/`. Không đưa đường dẫn vào trang chủ, menu hoặc sitemap. Không thay `CNAME`, DNS hoặc cơ chế GitHub Pages đang hoạt động.
+
+Đường dẫn cũ đã được gỡ, không giữ trang chuyển hướng. Sau khi xuất bản, chỉ dùng `https://verdefsoft.me/vo-thi-hang/` để mở thư.
 
 ## Chạy local
 
@@ -10,7 +12,32 @@ Cần Node.js 22 trở lên. Từ thư mục repository:
 node scripts/gift-serve.mjs
 ```
 
-Mở `http://127.0.0.1:4173/mot-goc-nho/`. Server chỉ phục vụ repository, không phục vụ thư mục cha. Dùng localhost hoặc HTTPS để Web Crypto hoạt động. Không mở `index.html` bằng `file://`.
+Mở `http://127.0.0.1:4173/vo-thi-hang/`. Server chỉ phục vụ repository, không phục vụ thư mục cha. Dùng localhost hoặc HTTPS để Web Crypto hoạt động. Không mở `index.html` bằng `file://`.
+
+## Hiệu ứng khu vườn
+
+Sau khi mở đúng thư, camera hé lộ cây trong khoảng 6,5 giây, có nút bỏ qua và nhường quyền khi kéo/zoom. Đọc lại thư không chạy lại phần mở cảnh.
+
+Cây hòa theo MP3 qua `assets/music-energy.json`, là dữ liệu năng lượng 50 ms đo từ chính file nhạc; hình ảnh đọc theo `audio.currentTime`, không tạo thêm bộ phát hoặc đổi đường âm thanh. Tắt tiếng vẫn có chuyển động theo nhạc; tạm dừng/tua/lặp sẽ cập nhật theo vị trí phát thực. Thiếu hoặc sai dữ liệu chỉ tắt hiệu ứng này.
+
+Khi đổi file MP3, tạo lại dữ liệu năng lượng bằng một FFmpeg có bộ giải mã MP3:
+
+```powershell
+node scripts/gift-audio-energy.mjs --input vo-thi-hang/assets/music.mp3 --output vo-thi-hang/assets/music-energy.json --track-url ./assets/music.mp3 --ffmpeg ffmpeg
+```
+
+Cũng có thể dùng `--python` trỏ tới Python đã cài PyAV, thay cho `--ffmpeg`. `music-config.js` chọn tệp năng lượng bằng `reactivityUrl`; đặt rỗng để tắt riêng hiệu ứng theo nhạc.
+
+Chậu sen đá và lời nhắn phụ hiện đã tắt bằng `enabled: false` trong `secret-config.js`; chậu không xuất hiện hoặc tham gia căn khung cảnh. Nếu bật lại, chạm chậu sen đá hoặc nút “Chậu sen đá” sẽ mở lời nhắn ngắn bằng hạt sáng. Lời hát tạm ẩn; âm nhạc tiếp tục, và lời hát trở lại đúng vị trí hiện tại khi khép lời nhắn.
+
+Lời nhắn phụ nằm ở `../private/secret-note.txt` (tối đa 160 cụm grapheme), ngoài repository. `secret-config.js` chỉ chọn `secret.enc.json`; nội dung dùng AES-GCM/PBKDF2 với cùng thông tin mở thư nhưng miền AAD riêng. Không thêm nội dung gốc vào mã hay README. Sửa lời nhắn phụ rồi chạy:
+
+```powershell
+node scripts/gift-tools.mjs encrypt-secret --private-dir ../private
+node scripts/gift-tools.mjs verify-secret --private-dir ../private
+```
+
+`encrypt-secret` giữ nguyên lá thư chính và thông tin mở. Khi có lời nhắn phụ, `encrypt`, `rekey` và `verify` xử lý cả hai bản mã; cần giữ cả hai nguồn riêng để đổi mật khẩu đồng bộ. `audit-gift.mjs` quét cả lời nhắn phụ và thư, không xuất nội dung riêng ra log.
 
 ## Sửa thư và đổi thông tin mở
 

@@ -74,3 +74,20 @@ body.fallback[data-letter-mode=cinematic] #world{background-size:100% 100%,auto 
 body.fallback.has-lyrics[data-view=explore] #world{background-size:100% 100%,auto 58%;background-position:center,center 69%;background-repeat:no-repeat}
 .gate .eyebrow{font-size:16px;letter-spacing:.14em;line-height:1.6}
 @media(max-width:600px){.gate .eyebrow{font-size:14px}}
+
+/* The opening is part of the scene: only a quiet skip control sits above it. */
+.intro-ui{position:absolute;left:5.5%;right:5.5%;bottom:max(145px,var(--music-reserve));z-index:4;display:flex;align-items:center;justify-content:space-between;gap:20px;pointer-events:none}
+.intro-ui p{margin:0;font:italic 13px/1.7 var(--serif);letter-spacing:.02em;color:#d3b5cb;text-shadow:0 1px 5px #020309}
+.intro-ui button{pointer-events:auto;color:#e7d5e2;text-shadow:0 1px 5px #020309}
+body[data-intro=active] #letter-view{visibility:hidden;pointer-events:none}
+/* A decrypted whisper in the same empty sky as the lyrics, without a panel. */
+.secret-zone{overflow:visible;pointer-events:none;contain:layout;z-index:4}
+.secret-caption{position:absolute;top:0;left:8px;right:8px;margin:0;color:#c69cb9;letter-spacing:.15em;text-transform:uppercase;font-size:8px;line-height:20px}
+.secret-stage{position:absolute;top:23px;left:0;right:0;bottom:43px;overflow:hidden}
+#secret-dust,#secret-copy{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
+#secret-copy{font-family:var(--serif);color:#fff8ec;text-shadow:0 1px 3px #01030b,0 0 5px #01030bb3}
+#secret-close{position:absolute;right:0;bottom:0;pointer-events:auto;font-size:10px;min-height:44px}
+.secret-native{margin:0;padding:6px 12px;text-align:center;font:400 18px/1.65 var(--serif)}
+#secret-button>span{color:#bdc7ac}
+@media(max-width:600px){.intro-ui{left:24px;right:24px;gap:8px}.intro-ui p{font-size:11px}.intro-ui button{font-size:10px}.scene-actions{gap:14px}}
+@media(min-width:600px) and (max-width:899px) and (max-height:500px){.secret-stage{top:19px;bottom:40px}.secret-caption{font-size:7px}.intro-ui{left:20px;right:20px;bottom:110px}}

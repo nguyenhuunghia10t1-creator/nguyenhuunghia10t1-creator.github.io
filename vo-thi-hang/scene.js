@@ -1,5 +1,6 @@
 import * as THREE from './vendor/three.module.js';
 import { OrbitControls } from './vendor/OrbitControls.js';
+import secretConfig from './secret-config.js?v=20261115-hang1';
 
 // All geometry is original, deterministic point geometry. No image of a tree is used.
 const PALETTE = {
@@ -62,7 +63,7 @@ class PointCloud {
   }
 }
 
-function pointMaterial(uniforms, { opacity = 1, glow = false, sizeMultiplier = 1, petal = false, emission = 1 } = {}) {
+function pointMaterial(uniforms, { opacity = 1, glow = false, sizeMultiplier = 1, petal = false, emission = 1, reactive = 0 } = {}) {
   return new THREE.ShaderMaterial({
     uniforms: {
       uTime: uniforms.time,
@@ -75,6 +76,9 @@ function pointMaterial(uniforms, { opacity = 1, glow = false, sizeMultiplier = 1
       uPetal: { value: petal ? 1 : 0 },
       uQuietZone: { value: new THREE.Vector4(-2, -2, -1, -1) },
       uEmission: { value: emission },
+      uMusic: uniforms.music,
+      uMusicTime: uniforms.musicTime,
+      uReactive: { value: reactive },
     },
     vertexColors: true,
     transparent: true,
@@ -92,6 +96,7 @@ function pointMaterial(uniforms, { opacity = 1, glow = false, sizeMultiplier = 1
       varying float vDepth;
       varying float vPhase;
       varying vec2 vScreen;
+      varying float vHeight;
       void main() {
         vec3 p = position;
         float crown = smoothstep(1.4, 6.7, p.y);
@@ -103,6 +108,7 @@ function pointMaterial(uniforms, { opacity = 1, glow = false, sizeMultiplier = 1
         vColor = color;
         vDepth = -mv.z;
         vPhase = aPhase;
+        vHeight = p.y;
         gl_Position = projectionMatrix * mv;
         vScreen = gl_Position.xy / gl_Position.w * 0.5 + 0.5;
         gl_PointSize = clamp(aSize * uSizeMultiplier * uPixelRatio * 43.0 / max(1.0, -mv.z), 0.8 * uPixelRatio, (uSizeMultiplier > 2.0 ? 24.0 : 8.0) * uPixelRatio);
@@ -117,10 +123,14 @@ function pointMaterial(uniforms, { opacity = 1, glow = false, sizeMultiplier = 1
       uniform float uPetal;
       uniform vec4 uQuietZone;
       uniform float uEmission;
+      uniform vec4 uMusic;
+      uniform float uMusicTime;
+      uniform float uReactive;
       varying vec3 vColor;
       varying float vDepth;
       varying float vPhase;
       varying vec2 vScreen;
+      varying float vHeight;
       void main() {
         vec2 q = gl_PointCoord - vec2(0.5);
         if (uPetal > 0.5) {
@@ -140,6 +150,14 @@ function pointMaterial(uniforms, { opacity = 1, glow = false, sizeMultiplier = 1
         if (uGlow > 0.5) alpha = exp(-radius * radius * 4.4) * (1.0 - smoothstep(0.72, 1.0, radius)) * uOpacity;
         float center = 1.0 - smoothstep(0.0, 0.4, radius);
         vec3 c = vColor * (0.87 + center * 0.28) * uExposure * uEmission;
+        // Slow light travelling along the cyan limbs, driven by the actual MP3
+        // envelope. All gains stay below 20%; there is no beat-synchronous flash.
+        float musicGain = 0.0;
+        if (uReactive > 0.5 && uReactive < 1.5) {
+          float travelling = 0.5 + 0.5 * sin(vHeight * 0.80 - uMusicTime * 1.4);
+          musicGain = uMusic.x * 0.10 + uMusic.y * travelling * 0.07;
+        } else if (uReactive > 1.5) musicGain = uMusic.y * 0.10 + uMusic.z * 0.06;
+        c *= 1.0 + musicGain;
         float fog = smoothstep(33.0, 85.0, vDepth);
         c = mix(c, vec3(0.003, 0.007, 0.017), fog * 0.54);
         gl_FragColor = vec4(c, alpha);
@@ -391,7 +409,7 @@ function createHalo(pink = false) {
  * One persistent scene for the locked, letter and explore views.
  * Failure never prevents the surrounding application from opening the letter.
  */
-export async function createScene({ canvas, onReady = () => {}, onFallback = () => {}, onDialogue = () => {}, reducedMotion = false }) {
+export async function createScene({ canvas, onReady = () => {}, onFallback = () => {}, onDialogue = () => {}, onSucculent = () => {}, reducedMotion = false }) {
   let renderer;
   let disposed = false;
   let failed = false;
@@ -443,6 +461,18 @@ export async function createScene({ canvas, onReady = () => {}, onFallback = () 
   let slowFrames = 0;
   let verySlowFrames = 0;
   let lastMeasuredFrameMs = null;
+  let introduction = null;
+  let introductionProgress = 0;
+  let introductionLastReason = 'not-started';
+  let audioReader = null;
+  let lastAudioTime = null;
+  let lastMusicGustAt = -100;
+  let musicPeakArmed = false;
+  let musicGustCount = 0;
+  let secretAvailable = false;
+  let secretOpen = false;
+  let secretTappedAt = -100;
+  const reactiveState = { available: false, playing: false, currentTime: 0, level: 0, low: 0, mid: 0, high: 0 };
   const cleanup = [];
   const geometries = [];
   const materials = [];
@@ -450,12 +480,14 @@ export async function createScene({ canvas, onReady = () => {}, onFallback = () 
 
   const fallbackController = {
     setMode() {}, reset() {}, dispose() {}, setReducedMotion() {}, setReadingLayout() {}, setLyricsLayout() {},
+    playIntroduction() { return Promise.resolve(); }, skipIntroduction() {}, setAudioReactive() {}, setSecretAvailable() {}, setSecretOpen() {},
     getProjectionTargets() { return null; },
     getAnimationState() { return null; },
   };
   function fail() {
     if (failed || disposed) return;
     failed = true;
+    finishIntroduction('fallback', false);
     cancelAnimationFrame(raf);
     canvas.dataset.scene = 'fallback';
     onFallback();
@@ -495,13 +527,14 @@ export async function createScene({ canvas, onReady = () => {}, onFallback = () 
   const uniforms = {
     time: { value: 0 }, pixelRatio: { value: 1 },
     motion: { value: reducedMotion ? 0 : 1 }, exposure: { value: 1.07 },
+    music: { value: new THREE.Vector4() }, musicTime: { value: 0 },
   };
   const mainMaterial = pointMaterial(uniforms);
-  const flowerMaterial = pointMaterial(uniforms, { opacity: 0.91 });
-  const branchMaterial = pointMaterial(uniforms, { opacity: 0.98, emission: 1.15 });
+  const flowerMaterial = pointMaterial(uniforms, { opacity: 0.91, reactive: 2 });
+  const branchMaterial = pointMaterial(uniforms, { opacity: 0.98, emission: 1.15, reactive: 1 });
   branchMaterial.depthWrite = false;
-  const branchGlowMaterial = pointMaterial(uniforms, { opacity: 0.10, glow: true, sizeMultiplier: 4.0, emission: 1.15 });
-  const blossomGlowMaterial = pointMaterial(uniforms, { opacity: 0.026, glow: true, sizeMultiplier: 7.2 });
+  const branchGlowMaterial = pointMaterial(uniforms, { opacity: 0.10, glow: true, sizeMultiplier: 4.0, emission: 1.15, reactive: 1 });
+  const blossomGlowMaterial = pointMaterial(uniforms, { opacity: 0.026, glow: true, sizeMultiplier: 7.2, reactive: 2 });
   const petalMaterial = pointMaterial(uniforms, { opacity: 0.90, sizeMultiplier: 1.38, petal: true });
   const starMaterial = pointMaterial(uniforms, { opacity: 0.58, glow: true });
   materials.push(mainMaterial, flowerMaterial, branchMaterial, branchGlowMaterial, blossomGlowMaterial, petalMaterial, starMaterial);
@@ -552,10 +585,10 @@ export async function createScene({ canvas, onReady = () => {}, onFallback = () 
   filamentGeometry.setAttribute('position',new THREE.Float32BufferAttribute(treeData.filaments,3));
   geometries.push(filamentGeometry);
   const filamentMaterial=new THREE.ShaderMaterial({
-    uniforms:{uTime:uniforms.time,uMotion:uniforms.motion,uExposure:uniforms.exposure},
+    uniforms:{uTime:uniforms.time,uMotion:uniforms.motion,uExposure:uniforms.exposure,uMusic:uniforms.music},
     transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
     vertexShader:`uniform float uTime;uniform float uMotion;void main(){vec3 p=position;float c=smoothstep(1.4,6.7,p.y);p.x+=sin(uTime*.42+p.y*.21)*.052*c*uMotion;p.z+=cos(uTime*.32+p.y*.17)*.022*c*uMotion;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0);}`,
-    fragmentShader:`uniform float uExposure;void main(){gl_FragColor=vec4(vec3(.02,.40,.94)*uExposure,.32);
+    fragmentShader:`uniform float uExposure;uniform vec4 uMusic;void main(){gl_FragColor=vec4(vec3(.02,.40,.94)*uExposure*(1.0+uMusic.x*.10+uMusic.y*.07),.32);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }`,
@@ -577,11 +610,66 @@ export async function createScene({ canvas, onReady = () => {}, onFallback = () 
   addCloud(figureData.arm, mainMaterial, rightArm);
 
   const succulent = new THREE.Group();
+  succulent.visible = secretConfig.enabled !== false;
   succulent.position.set(-1.75, 0.015, 3.00);
   scene.add(succulent);
   const plantData = buildSucculent(random, density);
   addCloud(plantData.pot, mainMaterial, succulent);
-  addCloud(plantData.leaves, mainMaterial, succulent);
+  const succulentLeaves = addCloud(plantData.leaves, mainMaterial, succulent);
+  const secretGlowMaterial = pointMaterial(uniforms, { opacity: 0, glow: true, sizeMultiplier: 3.7 });
+  const secretDustMaterial = pointMaterial(uniforms, { opacity: 0, glow: true, sizeMultiplier: 1.65 });
+  materials.push(secretGlowMaterial, secretDustMaterial);
+  const secretGlow = addGlow(succulentLeaves, secretGlowMaterial, 7, succulent);
+  secretGlow.renderOrder = 3;
+  const secretDustCloud = new PointCloud(seeded(917286));
+  for (let i = 0; i < 20; i++) {
+    const angle = i / 20 * Math.PI * 2;
+    secretDustCloud.point(Math.cos(angle) * 0.62, 0.63 + Math.sin(angle * 2) * 0.13, Math.sin(angle) * 0.62, i % 3 ? '#f2d9d9' : '#b9e7e4', 0.8 + i % 4 * 0.13);
+  }
+  const secretDust = addCloud(secretDustCloud, secretDustMaterial, succulent);
+
+  // One near-camera petal guides the reveal; a procedural silhouette avoids a
+  // texture request and stays soft at both portrait and desktop pixel ratios.
+  const guideGeometry = new THREE.PlaneGeometry(0.28, 0.46, 6, 8);
+  const guideMaterial = new THREE.ShaderMaterial({
+    uniforms: { uOpacity: { value: 0 }, uTurn: { value: 0 } },
+    transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide,
+    vertexShader: `varying vec2 vUv;uniform float uTurn;void main(){
+      vUv=uv;vec3 p=position;
+      p.z+=pow(uv.x-.5,2.0)*.24+sin(uv.y*3.14159)*.025*sin(uTurn);
+      p.x+=sin(uv.y*3.14159)*.012;
+      gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0);
+    }`,
+    fragmentShader: `varying vec2 vUv;uniform float uOpacity;uniform float uTurn;void main(){
+      vec2 p=(vUv-.5)*2.0;
+      float t=vUv.y;
+      float width=.69*pow(max(0.0,sin(t*3.14159)),.62)*(.55+.60*t);
+      float x=p.x+.13*p.y+.035*sin(p.y*3.0);
+      float shape=1.0-smoothstep(width-.055,width+.045,abs(x));
+      shape*=1.0-smoothstep(.96,1.0,abs(p.y));
+      // A small cleft at one tip, an off-centre vein and a curled warm rim give
+      // the passing petal an organic silhouette rather than a flat oval sprite.
+      float cleft=smoothstep(.75,.98,p.y)*(1.0-smoothstep(.025,.085,abs(x-.018)));
+      shape*=1.0-cleft;
+      float core=1.0-smoothstep(.02,.85,abs(x)+abs(p.y)*.18);
+      float vein=(1.0-smoothstep(.006,.025,abs(x+.035*sin(t*4.0))))*smoothstep(.10,.35,t)*(1.0-smoothstep(.75,.97,t));
+      float curl=smoothstep(width*.35,width,max(0.0,x))*smoothstep(.15,.65,t);
+      vec3 tint=mix(vec3(.68,.10,.25),vec3(.98,.40,.56),core);
+      tint=mix(tint,vec3(.99,.57,.58),curl*.38);
+      tint+=vec3(.06,.03,.025)*vein;
+      gl_FragColor=vec4(tint,shape*uOpacity*(.80+.20*cos(uTurn)));
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+  });
+  geometries.push(guideGeometry); materials.push(guideMaterial);
+  const guidePetal = new THREE.Mesh(guideGeometry, guideMaterial);
+  guidePetal.visible = false;
+  guidePetal.renderOrder = 10;
+  scene.add(guidePetal);
+  const guideRight = new THREE.Vector3();
+  const guideUp = new THREE.Vector3();
+  const guideForward = new THREE.Vector3();
 
   const groundData = buildGround(random, density);
   const groundPoints = addCloud(groundData.ground, mainMaterial);
@@ -644,8 +732,8 @@ export async function createScene({ canvas, onReady = () => {}, onFallback = () 
   }
   function updatePetalQuietZone() {
     petalQuietZone.set(-2, -2, -1, -1);
-    if (mode !== 'letter' && !(mode === 'explore' && lyricsLayout)) return;
-    const element = document.querySelector(mode === 'explore' ? '#lyrics-zone' : fullReading ? '#letter-scroll' : '#particle-stage');
+    if (mode !== 'letter' && !(mode === 'explore' && (lyricsLayout || secretOpen))) return;
+    const element = document.querySelector(mode === 'explore' ? secretOpen ? '#secret-zone' : '#lyrics-zone' : fullReading ? '#letter-scroll' : '#particle-stage');
     if (!element || !element.getClientRects().length) return;
     const rect = element.getBoundingClientRect();
     const view = canvas.getBoundingClientRect();
@@ -746,10 +834,10 @@ export async function createScene({ canvas, onReady = () => {}, onFallback = () 
     // Compact phones may only have sky beside the crown. Keep those narrow
     // corridors available instead of excluding a full-width horizontal band.
     const sky = { left: 7, right: width - 7, top: 8, bottom: height * (width < 900 ? 0.58 : 0.48) };
-    const key = `${mode}:${fullReading}:${lyricsLayout}:${width}:${height}:${rect.left}:${rect.top}`;
+    const key = `${mode}:${fullReading}:${lyricsLayout}:${secretOpen}:${width}:${height}:${rect.left}:${rect.top}`;
     if (meteorDomCache.key !== key || elapsed - meteorDomCache.at > 0.2) {
       const boxes = [];
-      for (const selector of ['.page-header .wordmark', '.page-header button', '#particle-stage', '#letter-scroll', '.letter-topline .eyebrow', '.letter-topline button', '#lyrics-zone', '.scene-actions', '#dialogue', '#music-root']) {
+      for (const selector of ['.page-header .wordmark', '.page-header button', '#particle-stage', '#letter-scroll', '.letter-topline .eyebrow', '.letter-topline button', '#lyrics-zone', '#secret-zone', '.scene-actions', '#dialogue', '#music-root']) {
         const element = document.querySelector(selector);
         if (!element || !element.getClientRects().length || getComputedStyle(element).visibility === 'hidden') continue;
         const box = element.getBoundingClientRect();
@@ -905,7 +993,7 @@ export async function createScene({ canvas, onReady = () => {}, onFallback = () 
     const right = rect.width - 12;
     let top = 16;
     let bottom = Math.min(rect.height, window.innerHeight - rect.top) - 16;
-    for (const selector of ['.page-header', '#lyrics-zone', '.scene-caption']) {
+    for (const selector of ['.page-header', '#lyrics-zone', '#secret-zone', '.scene-caption']) {
       const element = document.querySelector(selector);
       if (!element) continue;
       const style = getComputedStyle(element);
@@ -949,7 +1037,7 @@ export async function createScene({ canvas, onReady = () => {}, onFallback = () 
     const bins = Array.from({ length: 24 }, () => ({ minY: Infinity, maxY: -Infinity, radius: 0 }));
     const span = Math.max(1, framingBounds.max.y - framingBounds.min.y);
     const point = new THREE.Vector3();
-    for (const root of [tree, figure, succulent]) {
+    for (const root of [tree, figure, succulent].filter(root => root.visible)) {
       root.updateMatrixWorld(true);
       root.traverse(object => {
         const position = object.geometry?.getAttribute('position');
@@ -1088,7 +1176,7 @@ export async function createScene({ canvas, onReady = () => {}, onFallback = () 
     tree.updateMatrixWorld(true);
     const treeBounds = new THREE.Box3().setFromObject(tree);
     framingBounds.copy(treeBounds);
-    for (const root of [figure, succulent]) framingBounds.union(new THREE.Box3().setFromObject(root));
+    for (const root of [figure, succulent].filter(root => root.visible)) framingBounds.union(new THREE.Box3().setFromObject(root));
     const treeSize = treeBounds.getSize(new THREE.Vector3());
     const treeCenter = treeBounds.getCenter(new THREE.Vector3());
     treeWidth = treeSize.x;
@@ -1109,10 +1197,12 @@ export async function createScene({ canvas, onReady = () => {}, onFallback = () 
     cameraTransition = null;
     enforceSafeFit();
     hasSized = true;
+    if (introduction) finishIntroduction('resize', true);
   }
 
   function reset() {
     if (disposed || failed) return;
+    if (introduction) finishIntroduction('reset', true);
     manualViewDirty = false;
     lastInputAt = orbitClock;
     orbitCurrentRate = 0;
@@ -1132,6 +1222,151 @@ export async function createScene({ canvas, onReady = () => {}, onFallback = () 
     }
   }
 
+  function finishIntroduction(reason, restoreComposition = true) {
+    if (!introduction) return;
+    const completed = introduction;
+    introduction = null;
+    introductionProgress = reason === 'complete' ? 1 : introductionProgress;
+    introductionLastReason = reason;
+    guidePetal.visible = false;
+    guideMaterial.uniforms.uOpacity.value = 0;
+    if (!disposed && !failed) {
+      cameraTransition = null;
+      if (restoreComposition) {
+        camera.position.copy(initialCamera);
+        controls.target.copy(initialTarget);
+        applyViewOffset(desiredViewOffset);
+      }
+      const usualMinimum = safeSceneArea ? minimumViewDistance(fitDistance(controls.getPolarAngle())) : baseDistance * 0.63;
+      // A user can interrupt a close-up. Keep their existing pose rather than
+      // clamping it immediately out to the ordinary letter-camera distance.
+      controls.minDistance = restoreComposition ? usualMinimum : Math.min(usualMinimum, camera.position.distanceTo(controls.target) * 0.8);
+      controls.maxDistance = Math.max(baseDistance * 1.33, camera.position.distanceTo(controls.target) * 1.15);
+      controls.update();
+      lastInputAt = orbitClock;
+      orbitCurrentRate = 0;
+    }
+    completed.resolve({ reason });
+  }
+
+  function playIntroduction() {
+    if (disposed || failed || mode !== 'letter') return Promise.resolve({ reason: 'unavailable' });
+    if (introduction) return introduction.promise;
+    // The locked phone form can have a taller minimum height than the unlocked
+    // viewport. Synchronize that layout now, before an asynchronous observer can
+    // mistake its first notification for a resize in the middle of the reveal.
+    resize();
+    introductionProgress = 0;
+    introductionLastReason = 'playing';
+    if (reducedMotion || document.hidden) {
+      camera.position.copy(initialCamera);
+      controls.target.copy(initialTarget);
+      applyViewOffset(desiredViewOffset);
+      cameraTransition = null;
+      controls.update();
+      return Promise.resolve({ reason: reducedMotion ? 'reduced-motion' : 'hidden' });
+    }
+    let resolve;
+    const promise = new Promise(done => { resolve = done; });
+    const focus = new THREE.Vector3(0.74, 3.10, 0.78).applyMatrix4(tree.matrixWorld);
+    const startCamera = focus.clone().add(new THREE.Vector3(isPortrait ? 0.45 : 1.15, 0.65, isPortrait ? 7.6 : 6.7));
+    introduction = { promise, resolve, age: 0, duration: 6.5, startCamera, startTarget: focus, endCamera: initialCamera.clone(), endTarget: initialTarget.clone(), endOffset: desiredViewOffset.clone() };
+    cameraTransition = null;
+    manualViewDirty = false;
+    controls.minDistance = 1.8;
+    controls.maxDistance = Math.max(70, baseDistance * 1.4);
+    controls.target.copy(focus);
+    camera.position.copy(startCamera);
+    applyViewOffset(new THREE.Vector2());
+    controls.update();
+    guidePetal.visible = true;
+    return promise;
+  }
+
+  function updateIntroduction(delta) {
+    if (!introduction) return;
+    introduction.age += delta;
+    const t = THREE.MathUtils.clamp(introduction.age / introduction.duration, 0, 1);
+    introductionProgress = t;
+    const ease = smoothStep(0.07, 1, t);
+    camera.position.lerpVectors(introduction.startCamera, introduction.endCamera, ease);
+    camera.position.x -= Math.sin(Math.PI * ease) * (isPortrait ? 0.55 : 1.05);
+    camera.position.y += Math.sin(Math.PI * ease) * 0.38;
+    controls.target.lerpVectors(introduction.startTarget, introduction.endTarget, ease);
+    applyViewOffset(new THREE.Vector2().copy(introduction.endOffset).multiplyScalar(ease));
+    if (t >= 1) finishIntroduction('complete', true);
+  }
+
+  function updateGuidePetal() {
+    if (!introduction || !guidePetal.visible) return;
+    const t = introductionProgress;
+    const travel = smoothStep(0, 0.79, t);
+    const depth = 3.3 + travel * 0.65;
+    const halfHeight = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * depth;
+    camera.updateMatrixWorld(true);
+    guideRight.setFromMatrixColumn(camera.matrixWorld, 0);
+    guideUp.setFromMatrixColumn(camera.matrixWorld, 1);
+    camera.getWorldDirection(guideForward);
+    guidePetal.position.copy(camera.position).addScaledVector(guideForward, depth)
+      .addScaledVector(guideRight, (-1.12 + travel * 2.25 + currentViewOffset.x * 2) * halfHeight * camera.aspect)
+      .addScaledVector(guideUp, (0.43 - travel * 0.82 - currentViewOffset.y * 2 + Math.sin(travel * Math.PI * 2) * 0.10) * halfHeight);
+    guidePetal.quaternion.copy(camera.quaternion);
+    guidePetal.rotateZ(-0.45 + travel * 1.5);
+    guidePetal.rotateY(Math.sin(travel * Math.PI * 2.1) * 0.7);
+    guidePetal.scale.setScalar(0.54 + Math.sin(travel * Math.PI) * 0.135);
+    guideMaterial.uniforms.uTurn.value = travel * Math.PI * 2.1;
+    guideMaterial.uniforms.uOpacity.value = smoothStep(0, 0.10, t) * (1 - smoothStep(0.63, 0.82, t)) * 0.82;
+  }
+
+  function updateMusicReaction(delta) {
+    let sample = null;
+    if (audioReader) { try { sample = audioReader(); } catch { /* Optional visuals never interrupt audio or letter. */ } }
+    const wasPlaying = reactiveState.playing;
+    reactiveState.available = Boolean(sample?.available);
+    reactiveState.playing = Boolean(sample?.playing && reactiveState.available);
+    if (!wasPlaying && reactiveState.playing) musicPeakArmed = false;
+    const time = Number(sample?.currentTime);
+    if (Number.isFinite(time) && time >= 0) {
+      const jumped = lastAudioTime !== null && (time < lastAudioTime - 0.05 || time - lastAudioTime > 1.0);
+      if (jumped) { lastMusicGustAt = elapsed; musicPeakArmed = false; }
+      lastAudioTime = time;
+      reactiveState.currentTime = time;
+      uniforms.musicTime.value = time;
+    }
+    const enabled = reactiveState.playing && !reducedMotion && mode !== 'locked';
+    const blend = 1 - Math.exp(-delta * 2.6);
+    for (const field of ['level', 'low', 'mid', 'high']) {
+      const value = Number(sample?.[field]);
+      const target = enabled && Number.isFinite(value) ? THREE.MathUtils.clamp(value, 0, 1) : 0;
+      reactiveState[field] = THREE.MathUtils.lerp(reactiveState[field], target, blend);
+    }
+    uniforms.music.value.set(reactiveState.low, reactiveState.mid, reactiveState.high, reactiveState.level);
+    // A rare, small crown gust is earned by a real energy rise; pausing, seeking
+    // or returning to a tab never fabricates a crescendo.
+    const level = enabled && Number.isFinite(Number(sample?.level)) ? THREE.MathUtils.clamp(Number(sample.level), 0, 1) : 0;
+    if (enabled && level < 0.56) musicPeakArmed = true;
+    if (enabled && level > 0.78 && musicPeakArmed) {
+      musicPeakArmed = false;
+      if (!introduction && !secretOpen && reactiveState.low > 0.42 && elapsed - lastMusicGustAt > 8) {
+        tree.updateMatrixWorld(true);
+        for (let i = 0; i < (lowQuality ? 5 : 9); i++) {
+          const center = treeData.tips[Math.floor(random() * treeData.tips.length)].center.clone().applyMatrix4(tree.matrixWorld);
+          releasePetal(center, true, i % 3 ? 'crown' : 'near');
+        }
+        musicGustCount++;
+        lastMusicGustAt = elapsed;
+      }
+    }
+    const secretVisible = secretAvailable && mode === 'explore';
+    const pulse = reducedMotion ? 0.72 : 0.70 + Math.sin(elapsed * 1.25) * 0.12;
+    const tapGlow = 1 - smoothStep(0, 1.1, elapsed - secretTappedAt);
+    secretGlowMaterial.uniforms.uOpacity.value = secretVisible ? (secretOpen ? 0.16 : 0.07) * pulse + tapGlow * 0.08 : 0;
+    secretDustMaterial.uniforms.uOpacity.value = secretVisible ? (secretOpen ? 0.66 : 0.37) * pulse : 0;
+    secretDust.visible = secretVisible;
+    secretDust.rotation.y = reducedMotion ? 0 : elapsed * 0.30;
+    secretDust.position.y = reducedMotion ? 0 : Math.sin(elapsed * 0.8) * 0.035;
+  }
+
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   const pointers = new Set();
@@ -1139,6 +1374,7 @@ export async function createScene({ canvas, onReady = () => {}, onFallback = () 
   function interactiveMode() { return mode === 'letter' || mode === 'explore'; }
   function registerInput(kind) {
     if (!interactiveMode() || failed || disposed) return;
+    if (introduction) finishIntroduction('gesture', false);
     cameraTransition = null;
     orbitCurrentRate = 0;
     lastInputAt = orbitClock;
@@ -1152,6 +1388,7 @@ export async function createScene({ canvas, onReady = () => {}, onFallback = () 
   controls.addEventListener('end', controlsEnd);
   cleanup.push(() => { controls.removeEventListener('start', controlsStart); controls.removeEventListener('end', controlsEnd); });
   const figureCenter = new THREE.Vector3(0.03, 0.88, 0.22);
+  const succulentCenter = new THREE.Vector3(0, 0.49, 0);
   const flowerCenters = treeData.tips.map(tip => tip.center.clone());
   function canvasToRay(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
@@ -1181,6 +1418,20 @@ export async function createScene({ canvas, onReady = () => {}, onFallback = () 
     scene.updateMatrixWorld(true);
     camera.updateMatrixWorld(true);
     const ray = canvasToRay(event.clientX, event.clientY);
+    if (mode === 'explore' && secretAvailable && !secretOpen && !document.hidden) {
+      const potWorld = succulentCenter.clone().applyMatrix4(succulent.matrixWorld);
+      const plantSphere = new THREE.Sphere(potWorld, 0.68 * succulent.scale.x);
+      if (ray.intersectsSphere(plantSphere)) {
+        secretTappedAt = elapsed;
+        if (!reducedMotion) for (let i = 0; i < 8; i++) {
+          releasePetal(potWorld.clone().add(new THREE.Vector3((random() - 0.5) * 0.2, 0.55 + random() * 0.25, 0)), true);
+        }
+        const projected = potWorld.clone().project(camera);
+        const rect = canvas.getBoundingClientRect();
+        onSucculent({ x: rect.left + (projected.x + 1) * rect.width * 0.5, y: rect.top + (1 - projected.y) * rect.height * 0.5 });
+        return;
+      }
+    }
     const manSphere = new THREE.Sphere(figureCenter.clone().applyMatrix4(figure.matrixWorld), 0.90);
     if (ray.intersectsSphere(manSphere)) {
       waveStarted = elapsed;
@@ -1237,6 +1488,10 @@ export async function createScene({ canvas, onReady = () => {}, onFallback = () 
     pointers.clear();
     tap = null;
     controlInputActive = false;
+    if (document.hidden) {
+      if (introduction) finishIntroduction('hidden', true);
+      lastMusicGustAt = elapsed;
+    }
     resetPerformanceWindow();
     if (!document.hidden && !disposed && !failed) raf = requestAnimationFrame(animate);
   }
@@ -1247,7 +1502,7 @@ export async function createScene({ canvas, onReady = () => {}, onFallback = () 
   if ('ResizeObserver' in window) {
     resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(canvas);
-    for (const selector of ['.page-header', '#lyrics-zone', '.explore-bottom', '#music-root']) {
+    for (const selector of ['.page-header', '#lyrics-zone', '#secret-zone', '.explore-bottom', '#music-root']) {
       const element = document.querySelector(selector);
       if (element) resizeObserver.observe(element);
     }
@@ -1258,7 +1513,7 @@ export async function createScene({ canvas, onReady = () => {}, onFallback = () 
     // Reading remains economical while idle; direct gestures and their short damping
     // tail render at full rate so letter-mode touch is as responsive as exploration.
     const activeReadingInput = mode === 'letter' && (controlInputActive || pointers.size > 0 || orbitClock - lastInputAt < 0.8);
-    const minimumInterval = reducedMotion ? 100 : mode === 'explore' || activeReadingInput ? 0 : 1000 / 30;
+    const minimumInterval = reducedMotion ? 100 : mode === 'explore' || activeReadingInput || (introduction && !lowQuality) ? 0 : 1000 / 30;
     if (frameTime && now - frameTime < minimumInterval) {
       raf = requestAnimationFrame(animate);
       return;
@@ -1270,7 +1525,7 @@ export async function createScene({ canvas, onReady = () => {}, onFallback = () 
     frameTime = now;
     elapsed += delta;
     uniforms.time.value = elapsed;
-    const targetExposure = 1.07;
+    const targetExposure = 1.07 * (introduction ? 0.80 + smoothStep(0, 0.72, introductionProgress) * 0.20 : 1);
     uniforms.exposure.value = reducedMotion ? targetExposure : THREE.MathUtils.lerp(uniforms.exposure.value, targetExposure, 1 - Math.exp(-delta * 3.2));
     if (cameraTransition) {
       const t = smoothStep(0, 1.15, elapsed - cameraTransition.start);
@@ -1279,7 +1534,9 @@ export async function createScene({ canvas, onReady = () => {}, onFallback = () 
       applyViewOffset(new THREE.Vector2().lerpVectors(cameraTransition.fromViewOffset, desiredViewOffset, t));
       if (t >= 1) cameraTransition = null;
     }
-    const eligible = mode === 'explore' && !reducedMotion;
+    updateIntroduction(orbitDelta);
+    updateMusicReaction(delta);
+    const eligible = mode === 'explore' && !reducedMotion && !introduction;
     const idleSeconds = Math.max(0, orbitClock - lastInputAt);
     orbitCurrentRate = eligible && !cameraTransition && !controlInputActive && pointers.size === 0
       ? orbitNominalRate * smoothStep(orbitResumeDelay, orbitResumeDelay + orbitResumeRamp, idleSeconds)
@@ -1292,6 +1549,7 @@ export async function createScene({ canvas, onReady = () => {}, onFallback = () 
     }
     controls.update();
     enforceSafeFit();
+    updateGuidePetal();
     // The camera makes the orbit. Geometry stays rooted; only its existing shader wind moves.
     tree.rotation.y = 0;
     const waveAge = elapsed - waveStarted;
@@ -1398,6 +1656,9 @@ export async function createScene({ canvas, onReady = () => {}, onFallback = () 
     const activePetals = petalState.filter(p => p.active);
     return {
       elapsed, mode, reducedMotion, lyricsLayout, hidden: document.hidden,
+      intro: { active: Boolean(introduction), progress: introductionProgress, duration: 6.5, lastReason: introductionLastReason },
+      reactive: { ...reactiveState, gustCount: musicGustCount, maximumEmissionGain: 0.17 },
+      secret: { available: secretAvailable, open: secretOpen, affordanceVisible: secretDust.visible, glowOpacity: secretGlowMaterial.uniforms.uOpacity.value },
       treeRotationY: tree.rotation.y, maximumTreeDrift: 0,
       autoOrbit: getOrbitState(),
       swayAmplitude: reducedMotion ? 0 : 0.052,
@@ -1426,6 +1687,23 @@ export async function createScene({ canvas, onReady = () => {}, onFallback = () 
 
   return {
     getAnimationState,
+    playIntroduction,
+    skipIntroduction() { finishIntroduction('skip', true); },
+    setAudioReactive(reader) { audioReader = typeof reader === 'function' ? reader : null; },
+    setSecretAvailable(value) {
+      secretAvailable = Boolean(value) && succulent.visible;
+      if (!secretAvailable) secretOpen = false;
+      petalQuietTimer = 0;
+    },
+    setSecretOpen(value) {
+      const next = Boolean(value) && secretAvailable;
+      if (next === secretOpen || failed || disposed) return;
+      secretOpen = next;
+      secretTappedAt = elapsed;
+      petalQuietTimer = 0;
+      meteorDomCache.key = '';
+      if (mode === 'explore') resize(true);
+    },
     setLyricsLayout(value) {
       if (disposed || failed || lyricsLayout === Boolean(value)) return;
       lyricsLayout = Boolean(value);
@@ -1440,7 +1718,9 @@ export async function createScene({ canvas, onReady = () => {}, onFallback = () 
       if (!['locked', 'letter', 'explore'].includes(next) || disposed || failed) return;
       const previous = mode;
       if (previous === next) return;
+      if (introduction) finishIntroduction('mode-change', false);
       mode = next;
+      if (next !== 'explore') secretOpen = false;
       manualViewDirty = false;
       pointers.clear();
       tap = null;
@@ -1464,6 +1744,7 @@ export async function createScene({ canvas, onReady = () => {}, onFallback = () 
     reset,
     setReducedMotion(value) {
       reducedMotion = Boolean(value);
+      if (reducedMotion && introduction) finishIntroduction('reduced-motion', true);
       uniforms.motion.value = reducedMotion ? 0 : 1;
       orbitCurrentRate = 0;
       lastInputAt = orbitClock;
@@ -1508,6 +1789,7 @@ export async function createScene({ canvas, onReady = () => {}, onFallback = () 
         treeBoxBounds: {left: Math.min(...corners.map(p=>p.x)), right: Math.max(...corners.map(p=>p.x)), top: Math.min(...corners.map(p=>p.y)), bottom: Math.max(...corners.map(p=>p.y))},
         crownBoxBounds: {left: Math.min(...crown.map(p=>p.x)), right: Math.max(...crown.map(p=>p.x)), top: Math.min(...crown.map(p=>p.y)), bottom: Math.max(...crown.map(p=>p.y))},
         figure: screen(figureCenter.clone().applyMatrix4(figure.matrixWorld)),
+        succulent: succulent.visible ? screen(succulentCenter.clone().applyMatrix4(succulent.matrixWorld)) : null,
         flower: screen(flower.clone().applyMatrix4(tree.matrixWorld)),
         camera: { x: camera.position.x, y: camera.position.y, z: camera.position.z },
         target: { x: controls.target.x, y: controls.target.y, z: controls.target.z },
@@ -1519,6 +1801,9 @@ export async function createScene({ canvas, onReady = () => {}, onFallback = () 
         hand: screen(new THREE.Vector3(0.30, -0.40, 0.24).applyMatrix4(rightArm.matrixWorld)),
         pointCount: geometries.reduce((sum, geometry) => sum + (geometry.getAttribute('aSize')?.count || 0), 0),
         autoOrbit: getOrbitState(),
+        intro: { active: Boolean(introduction), progress: introductionProgress, duration: 6.5, lastReason: introductionLastReason },
+        reactive: { ...reactiveState, gustCount: musicGustCount, maximumEmissionGain: 0.17 },
+        secret: { available: secretAvailable, open: secretOpen },
         animation: typeof getAnimationState === 'function' ? getAnimationState() : null,
         performance: {
           renderRateCap: reducedMotion ? 10 : mode === 'explore' || (mode === 'letter' && (controlInputActive || pointers.size > 0 || orbitClock - lastInputAt < 0.8)) ? null : 30,
@@ -1531,6 +1816,7 @@ export async function createScene({ canvas, onReady = () => {}, onFallback = () 
     dispose() {
       if (disposed) return;
       disposed = true;
+      finishIntroduction('disposed', false);
       cancelAnimationFrame(raf);
       resizeObserver?.disconnect();
       cleanup.forEach(fn => fn());

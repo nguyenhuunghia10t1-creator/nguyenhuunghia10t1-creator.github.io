@@ -47,7 +47,8 @@ export function splitLetterUnits(text) {
   return units;
 }
 
-export function createParticleLetter({ canvas, copy, reducedMotion = false, onComplete = () => {}, onPhase = () => {}, onError = () => {} }) {
+export function createParticleLetter({ canvas, copy, reducedMotion = false, readDurationMs = READ_MS, onComplete = () => {}, onPhase = () => {}, onError = () => {} }) {
+  const readingDuration = Number.isFinite(readDurationMs) ? clamp(readDurationMs, READ_MS, 10000) : READ_MS;
   if (!canvas || typeof canvas.getContext !== 'function' || !copy) throw new TypeError('The particle letter needs a canvas and a text layer.');
   const context = canvas.getContext('2d', { alpha: true });
   if (!context) throw new Error('PARTICLE_CANVAS_UNAVAILABLE');
@@ -338,7 +339,7 @@ export function createParticleLetter({ canvas, copy, reducedMotion = false, onCo
     const delta = lastTimestamp === null ? 0 : Math.max(0, timestamp - lastTimestamp);
     if (lastTimestamp !== null) elapsed += Math.min(50, delta);
     lastTimestamp = timestamp;
-    const duration = phase === 'converging' ? CONVERGE_MS : phase === 'reading' ? READ_MS : DISSOLVE_MS;
+    const duration = phase === 'converging' ? CONVERGE_MS : phase === 'reading' ? readingDuration : DISSOLVE_MS;
     if (elapsed >= duration) {
       elapsed = 0;
       if (phase === 'converging') announce('reading');

@@ -1,3 +1,5 @@
+import { createMusicReactive } from './music-reactive.js?v=20261013-garden1';
+
 const YOUTUBE_HOSTS = new Set(['youtube.com', 'www.youtube.com', 'm.youtube.com']);
 const PREVIEW_HOSTS = new Set([
   'drive.google.com', 'docs.google.com', 'dropbox.com', 'www.dropbox.com',
@@ -6,7 +8,7 @@ const PREVIEW_HOSTS = new Set([
 const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
 
 /** Parse configuration only; this function never contacts a music service. */
-export function parseMusicSource(config = {}, baseUrl = 'https://example.com/mot-goc-nho/') {
+export function parseMusicSource(config = {}, baseUrl = 'https://example.com/vo-thi-hang/') {
   const common = {
     title: typeof config.title === 'string' ? config.title.trim() : '',
     volume: typeof config.volume === 'number' && Number.isFinite(config.volume)
@@ -87,6 +89,7 @@ function loadYouTubeApi() {
 export function createMusic(config, { root }) {
   if (!root) throw new Error('Music root is required.');
   const source = parseMusicSource(config, document.baseURI);
+  const reactive = createMusicReactive(config, { source, baseUrl: document.baseURI });
   const state = {
     status: source.status, sourceType: source.sourceType || null,
     title: source.title, playing: false, muted: source.volume === 0,
@@ -593,6 +596,9 @@ export function createMusic(config, { root }) {
       buildUi();
       if (source.sourceType === 'mp3') initializeMp3();
       else { setupYouTubeRegion(); initializeYouTube(); }
+      // Optional numeric visuals load independently, after the native player's
+      // initial synchronous play request. Never delay an activation gesture.
+      void reactive.load();
     },
     onOpenGesture() {
       if (openingAttempted || disposed || source.status !== 'ready') return;
@@ -602,9 +608,11 @@ export function createMusic(config, { root }) {
     getState() { return Object.freeze({ ...state }); },
     // Read-only reference for synchronized visuals; playback stays owned here.
     getMediaElement() { return source.sourceType === 'mp3' ? audio || null : null; },
+    getReactiveSample() { return reactive.getSample(audio, state.playing); },
     dispose() {
       if (disposed) return;
       disposed = true;
+      reactive.dispose();
       attemptVersion += 1;
       cancelFade();
       clearTimeout(readyTimer);
