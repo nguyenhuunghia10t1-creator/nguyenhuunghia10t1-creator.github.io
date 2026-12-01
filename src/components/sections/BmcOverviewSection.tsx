@@ -32,10 +32,10 @@ export const BmcGridCanvas: React.FC<{ onJump?: () => void }> = ({ onJump }) => 
           goToSceneById(BLOCK_TO_SCENE[id] ?? 'hero');
           onJump?.();
         }}
-        className={`group text-left bg-white border-2 border-[#111827] rounded-[5px] p-3.5 shadow-[3px_3px_0px_#111827] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[5px_5px_0px_#0D9488] transition-all flex flex-col justify-between cursor-pointer ${extraClass}`}
+        className={`group text-left bg-white border-2 border-[#111827] rounded-[5px] p-4 shadow-[3px_3px_0px_#111827] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[5px_5px_0px_#0D9488] transition-all flex flex-col justify-between min-h-[124px] cursor-pointer ${extraClass}`}
       >
         <div>
-          <div className="flex items-center justify-between gap-2 mb-2">
+          <div className="flex items-center justify-between gap-2 mb-3">
             <span
               className="font-mono-tech text-[11px] font-extrabold px-2 py-0.5 rounded text-white"
               style={{ backgroundColor: accent }}
@@ -44,17 +44,13 @@ export const BmcGridCanvas: React.FC<{ onJump?: () => void }> = ({ onJump }) => 
             </span>
             <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-[#E85D3F] transition-colors" />
           </div>
-          <div className="font-display font-bold text-xs sm:text-sm text-[#111827] mb-1.5">
+          <div className="font-display font-extrabold text-sm sm:text-base text-[#111827] leading-snug">
             {b.title.split('—')[1]?.trim() ?? b.title}
           </div>
-          <p className="text-xs text-slate-600 leading-relaxed">{b.bmcSummary}</p>
         </div>
 
-        <div className="mt-3 pt-2 border-t border-dashed border-slate-200 flex items-center justify-between text-[11px]">
+        <div className="mt-5 pt-2.5 border-t border-dashed border-slate-200 flex items-center text-xs">
           <span className="font-semibold text-[#0F766E] truncate">{b.speaker}</span>
-          <span className="font-mono-tech text-[10px] text-slate-400 shrink-0">
-            {b.kpis[0]?.value}
-          </span>
         </div>
       </button>
     );
@@ -64,18 +60,18 @@ export const BmcGridCanvas: React.FC<{ onJump?: () => void }> = ({ onJump }) => 
     <div className="space-y-3">
       {/* Classic 5-column Osterwalder Top Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
-        {renderCell('kp', '#334155', 'lg:row-span-2')}
+        {renderCell('kp', '#334155', 'lg:row-span-2 lg:min-h-[260px]')}
         {renderCell('ka', '#0F766E')}
-        {renderCell('vp', '#E85D3F', 'lg:row-span-2 bg-[#FFFBF2]')}
+        {renderCell('vp', '#E85D3F', 'lg:row-span-2 lg:min-h-[260px] bg-[#FFFBF2]')}
         {renderCell('cr', '#0284C7')}
-        {renderCell('cs', '#0D9488', 'lg:row-span-2')}
+        {renderCell('cs', '#0D9488', 'lg:row-span-2 lg:min-h-[260px]')}
         {renderCell('kr', '#1E293B')}
         {renderCell('ch', '#D97706')}
       </div>
       {/* Classic 2-column Bottom Financial Row */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        {renderCell('cost', '#B45309')}
-        {renderCell('revenue', '#0D9488')}
+        {renderCell('cost', '#B45309', 'min-h-[112px]')}
+        {renderCell('revenue', '#0D9488', 'min-h-[112px]')}
       </div>
     </div>
   );

@@ -8,22 +8,22 @@ export const ClosingSection: React.FC = () => {
   const { setBmcOpen, setQrOpen, goToSceneById } = usePresentation();
 
   return (
-    <footer id="closing" className="pitch-scene bg-[#111827] text-white pt-16 pb-28 sm:pb-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        {/* Top CTA */}
-        <div className="flex flex-wrap items-end justify-between gap-6 border-b border-slate-800 pb-8">
-          <div className="max-w-2xl space-y-2">
+    <footer id="closing" className="pitch-scene bg-[#111827] text-white pt-20 pb-28 sm:py-24">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+        {/* Main Thank-You Block & Primary Actions */}
+        <div className="flex flex-wrap items-end justify-between gap-8 pb-12 border-b border-slate-800">
+          <div className="max-w-2xl space-y-3">
             <Eyebrow text="KẾT MÀN · ĐỘI NGŨ NHÓM 1 · 22PFIEV2" dark accent="teal" />
             <h2 className="font-display font-extrabold text-3xl sm:text-5xl text-white leading-tight">
               Cảm ơn Cô và các bạn đã lắng nghe.
             </h2>
-            <p className="text-sm sm:text-base text-slate-300">
+            <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
               Dự án <strong>SmartBMS-AI</strong> — Mạch BMS thông minh tích hợp AI cho xưởng đóng
               pin xe điện. Mời Cô và các bạn cùng trao đổi thêm.
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2.5">
+          <div className="flex flex-wrap gap-3">
             <button
               type="button"
               onClick={() => setBmcOpen(true)}
@@ -35,7 +35,7 @@ export const ClosingSection: React.FC = () => {
             <button
               type="button"
               onClick={() => setQrOpen(true)}
-              className="px-4 py-3 rounded-[5px] border-2 border-slate-600 bg-slate-800 hover:bg-slate-700 text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
+              className="px-4 py-3 rounded-[5px] border-2 border-slate-600 bg-slate-800 hover:bg-slate-700 text-sm font-bold inline-flex items-center gap-2 cursor-pointer transition-colors"
             >
               <QrCode className="w-4 h-4 text-[#2DD4BF]" />
               <span>Mã QR (R)</span>
@@ -43,45 +43,19 @@ export const ClosingSection: React.FC = () => {
           </div>
         </div>
 
-        {/* 7-Member Roster Grid */}
-        <div className="space-y-3">
-          <div className="font-mono-tech text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-            THỨ TỰ TRÌNH BÀY &amp; PHÂN CÔNG 7 THÀNH VIÊN ({siteConfig.classGroup})
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {siteConfig.team.map((m, idx) => (
-              <div
-                key={m.mssv}
-                className="bg-slate-900 border border-slate-700 rounded-[6px] p-3.5 flex flex-col justify-between gap-2"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono-tech text-[10px] font-extrabold bg-[#0D9488] text-white px-2 py-0.5 rounded">
-                    #{idx + 1} · {m.blocks}
-                  </span>
-                  <span className="font-mono-tech text-[10px] text-slate-400">{m.mssv}</span>
-                </div>
-                <div>
-                  <div className="font-display font-bold text-sm text-white">{m.name}</div>
-                  <div className="text-xs text-slate-400 mt-0.5">{m.role}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Oversized Wordmark Footer */}
-        <div className="pt-6 border-t border-slate-800 flex flex-wrap items-center justify-between gap-4">
+        {/* Footer Wordmark & Back-to-Top */}
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="font-display font-extrabold text-2xl sm:text-4xl tracking-tight text-slate-700 select-none">
             SMARTBMS<span className="text-[#0D9488]">-AI</span>
           </div>
-          <div className="flex items-center gap-4 text-xs text-slate-400">
+          <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400">
             <span>
               {siteConfig.university} · GVHD: {siteConfig.instructor}
             </span>
             <button
               type="button"
               onClick={() => goToSceneById('hero')}
-              className="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-white font-bold inline-flex items-center gap-1 cursor-pointer"
+              className="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-white font-bold inline-flex items-center gap-1 cursor-pointer transition-colors"
             >
               <ArrowUp className="w-3.5 h-3.5" />
               <span>Đầu trang</span>

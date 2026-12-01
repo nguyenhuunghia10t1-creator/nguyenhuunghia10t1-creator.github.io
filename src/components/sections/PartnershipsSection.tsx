@@ -1,49 +1,69 @@
 import React from 'react';
-import { CheckCircle2, Handshake, ShieldCheck } from 'lucide-react';
-import { EvidenceBadge, Eyebrow } from '../ui/Primitives';
+import {
+  CheckCircle2,
+  Compass,
+  Cpu,
+  Factory,
+  Handshake,
+  ShieldCheck,
+  Wrench,
+} from 'lucide-react';
+import { Eyebrow } from '../ui/Primitives';
 
 const KP_GROUPS = [
   {
     code: 'KP1',
-    name: 'Bán dẫn & Vỏ nhôm ĐN',
-    tag: 'BUYER–SUPPLIER',
+    tag: 'COMPONENT SUPPLIERS',
+    name: 'Espressif Systems · Texas Instruments',
+    sub: 'LCSC · DigiKey · Mouser',
     detail:
-      'Dual-source LCSC/TI (ESP32-S3, BQ76952) + nhôm đùn A6063-T5 Liên Chiểu (~55k, tiết kiệm 100–180k vs CNC nguyên khối).',
+      'ESP32-S3, BQ76952 và kênh mua linh kiện; ưu tiên đúng mã, nguồn gốc và phương án thay thế.',
+    icon: Cpu,
   },
   {
     code: 'KP2',
-    name: 'PCB 2oz & SMT Việt Nam',
-    tag: 'FABLESS-LITE',
+    tag: 'PCB / SMT MANUFACTURING',
+    name: 'TRUNG NAM EMS',
+    sub: 'Đà Nẵng · PCB Assembly · SMT · Box Build',
     detail:
-      'Panel V-cut 4–6 up + SMT nội địa (có hóa đơn VAT); TUYỆT ĐỐI không gửi file firmware .bin/.hex cho xưởng gia công.',
+      'Đối tác gia công mục tiêu. Cần xác nhận MOQ, khả năng PCB đồng 2oz, báo giá và điều kiện sản xuất.',
+    icon: Factory,
   },
   {
     code: 'KP3',
-    name: 'Lab ĐHBK & QUATEST 2',
-    tag: 'ALLIANCE · E1',
+    tag: 'TECHNICAL VALIDATION',
+    name: 'DUT · QUATEST 2',
+    sub: 'Khoa Điện / FAST · Đo kiểm độc lập',
     detail:
-      '0 đ Lab FAST/Khoa Điện + kiểm định QUATEST 2; khóa BLE ≤+9 dBm (~13–16 mW < 60 mW) miễn hợp quy theo TT 29/2025.',
+      'Tham vấn chuyên môn, tiếp cận thiết bị khi được phép và đo kiểm theo phạm vi dịch vụ phù hợp.',
+    icon: ShieldCheck,
   },
   {
     code: 'KP4',
-    name: '1–3 Xưởng Pilot Đà Nẵng',
-    tag: 'CO-CREATION',
+    tag: 'PILOT WORKSHOPS',
+    name: 'Minh Hồng · AIMOS · HD Việt',
+    sub: 'Xưởng pin tiềm năng tại Đà Nẵng',
     detail:
-      'Đồng sáng tạo App & biên bản; Vòng 1 chỉ dùng vỏ mẫu + Replay, Vòng 2 test thật sau khi qua cổng an toàn 48V.',
+      'Khảo sát quy trình, nhận phản hồi và xem xét pilot; chỉ thử nghiệm pin thật sau cổng an toàn.',
+    icon: Wrench,
   },
   {
     code: 'KP5',
-    name: 'Đại lý Miền Trung (Y2+)',
-    tag: 'COOPETITION',
+    tag: 'COOPETITION · CHANNEL / TECHNICAL',
+    name: 'HP ASIA',
+    sub: 'Đà Nẵng · dịch vụ pin & xe điện',
     detail:
-      'Hợp tác 2 tầng: giới thiệu hưởng 5–7% hoa hồng (không ôm tồn kho/bảo hành), mở đại lý khu vực khi lỗi ổn định ≤4–5%.',
+      'Mục tiêu kết nối khách hàng, phối hợp dịch vụ và phản hồi kỹ thuật. Có kinh doanh BMS nên cần giới hạn IP và phạm vi hợp tác.',
+    icon: Handshake,
   },
   {
     code: 'KP6',
-    name: 'DNIC, SHTT & Logistics',
-    tag: 'ECOSYSTEM',
+    tag: 'STARTUP ECOSYSTEM',
+    name: 'DNIC · DNES · SURF',
+    sub: 'Cố vấn · Ươm tạo · Kết nối',
     detail:
-      'Kết nối DNIC (01/11/2026), Cục SHTT ĐN; chỉ gửi hộp mạch rời (~185g, thân mạch ~135g, không kèm cell) nên miễn hàng nguy hiểm Class 9 / UN 38.3.',
+      'Tiếp cận chương trình hỗ trợ, đầu mối doanh nghiệp, tư vấn SHTT và dịch vụ logistics.',
+    icon: Compass,
   },
 ];
 
@@ -53,65 +73,89 @@ export const PartnershipsSection: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
         {/* Header */}
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="max-w-3xl">
-            <Eyebrow text="KHỐI 8 · KP · NGUYỄN HỮU NGHĨA · HỆ SINH THÁI ĐỐI TÁC" accent="teal" />
+          <div className="max-w-3xl space-y-1.5">
+            <Eyebrow text="KHỐI 8 · KEY PARTNERSHIPS · NGUYỄN HỮU NGHĨA" accent="teal" />
             <h2 className="font-display font-extrabold text-2xl sm:text-4xl text-[#111827] leading-tight">
-              6 nhóm đối tác Win–Win: Mua ngoài khâu nặng vốn, giữ 100% lõi IP
+              8. Key Partnerships —{' '}
+              <span className="amber-highlight">Hợp tác đúng khâu</span>
             </h2>
-          </div>
-
-          <div className="inline-flex items-center gap-2 font-mono-tech text-xs font-bold bg-[#111827] text-[#F5B82E] px-3 py-1.5 rounded-[4px]">
-            <Handshake className="w-4 h-4 text-[#2DD4BF]" />
-            <span>FABLESS-LITE · 6 NHÓM ĐỐI TÁC CHIẾN LƯỢC</span>
+            <p className="text-sm sm:text-base text-slate-600 font-medium">
+              Hợp tác đúng khâu – giữ năng lực cốt lõi trong nhóm
+            </p>
           </div>
         </div>
 
         {/* Make vs Buy Split */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="bg-[#111827] text-white border-2 border-[#111827] rounded-[6px] p-4 flex items-start gap-3">
-            <ShieldCheck className="w-5 h-5 text-[#2DD4BF] shrink-0 mt-0.5" />
-            <div className="text-xs space-y-1">
-              <div className="font-mono-tech text-[11px] font-extrabold text-[#2DD4BF]">
-                100% TỰ LÀM (MAKE · GIỮ BIÊN &amp; IP TRONG NHÓM)
+          <div className="bg-[#111827] text-white border-2 border-[#111827] rounded-[8px] shadow-[4px_4px_0px_#0D9488] p-4 sm:p-5 flex items-start gap-3.5">
+            <span className="w-9 h-9 rounded-full bg-[#0D9488]/25 border border-[#2DD4BF]/50 flex items-center justify-center shrink-0 mt-0.5">
+              <ShieldCheck className="w-4 h-4 text-[#2DD4BF]" />
+            </span>
+            <div className="space-y-1">
+              <div className="font-mono-tech text-xs font-extrabold text-[#2DD4BF] tracking-wider uppercase">
+                MAKE · GIỮ NỘI BỘ
               </div>
-              <p className="text-slate-300 leading-relaxed">
-                Thiết kế mạch bảo vệ độc lập, Firmware, AI SOC/SOH, SmartBMS App, nạp code, phủ
-                chống ẩm, QC 100% và nắm trực tiếp tài khoản xưởng <code>OrgID</code>.
+              <p className="text-sm text-slate-100 font-medium leading-relaxed">
+                Thiết kế mạch · Firmware · AI SOC/SOH · App/Event Log · dữ liệu · QC cuối
               </p>
             </div>
           </div>
 
-          <div className="bg-white text-[#111827] border-2 border-[#111827] rounded-[6px] p-4 flex items-start gap-3 shadow-[3px_3px_0px_#0D9488]">
-            <CheckCircle2 className="w-5 h-5 text-[#0F766E] shrink-0 mt-0.5" />
-            <div className="text-xs space-y-1">
-              <div className="font-mono-tech text-[11px] font-extrabold text-[#0F766E] flex items-center gap-2">
-                <span>THUÊ NGOÀI CÓ KIỂM SOÁT (BUY)</span>
-                <EvidenceBadge code="H" />
+          <div className="bg-white text-[#111827] border-2 border-[#111827] rounded-[8px] shadow-[4px_4px_0px_#0D9488] p-4 sm:p-5 flex items-start gap-3.5">
+            <span className="w-9 h-9 rounded-full bg-[#E8F3EC] border border-[#0D9488]/50 flex items-center justify-center shrink-0 mt-0.5">
+              <CheckCircle2 className="w-4 h-4 text-[#0F766E]" />
+            </span>
+            <div className="space-y-1">
+              <div className="font-mono-tech text-xs font-extrabold text-[#0F766E] tracking-wider uppercase">
+                BUY · HỢP TÁC / THUÊ NGOÀI
               </div>
-              <p className="text-slate-700 leading-relaxed">
-                PCB đồng dày 2oz, hàn SMT, cắt/anod nhôm định hình và đo kiểm độc lập QUATEST 2 —
-                kích hoạt tuần tự theo 4 cổng Stage-Gate, không cam kết công nợ mở.
+              <p className="text-sm text-slate-700 font-medium leading-relaxed">
+                Linh kiện · PCB/SMT · gia công · đo kiểm · dịch vụ chuyên môn
               </p>
             </div>
           </div>
         </div>
 
-        {/* 6 Partner Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {KP_GROUPS.map((kp) => (
-            <div key={kp.code} className="tactile-card p-4 bg-white space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-mono-tech text-[11px] font-extrabold bg-[#F5B82E] text-[#111827] px-2 py-0.5 rounded border border-[#111827]">
-                  {kp.code}
-                </span>
-                <span className="font-mono-tech text-[10px] font-bold text-slate-400">
-                  {kp.tag}
-                </span>
+        {/* 6 Partner Cards (KP1 - KP6) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+          {KP_GROUPS.map((kp) => {
+            const Icon = kp.icon;
+            return (
+              <div
+                key={kp.code}
+                className="tactile-card tactile-card-hover p-5 flex flex-col justify-between gap-3.5"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="font-mono-tech text-xs font-extrabold bg-[#F5B82E] text-[#111827] border-2 border-[#111827] px-2 py-0.5 rounded-[4px] shrink-0">
+                        {kp.code}
+                      </span>
+                      <span className="font-mono-tech text-[10px] font-bold text-slate-500 uppercase tracking-wider truncate">
+                        {kp.tag}
+                      </span>
+                    </div>
+                    <span className="w-8 h-8 rounded-[5px] bg-[#FAF7F2] border border-slate-300 flex items-center justify-center shrink-0 text-[#0F766E]">
+                      <Icon className="w-4 h-4" />
+                    </span>
+                  </div>
+
+                  <div className="space-y-1">
+                    <h3 className="font-display font-extrabold text-base sm:text-lg text-[#111827] leading-snug">
+                      {kp.name}
+                    </h3>
+                    <div className="font-semibold text-xs sm:text-[13px] text-[#0F766E]">
+                      {kp.sub}
+                    </div>
+                  </div>
+                </div>
+
+                <p className="text-xs sm:text-[13.5px] text-slate-700 leading-relaxed pt-2.5 border-t border-dashed border-slate-200">
+                  {kp.detail}
+                </p>
               </div>
-              <div className="font-display font-extrabold text-sm text-[#111827]">{kp.name}</div>
-              <p className="text-xs text-slate-600 leading-relaxed">{kp.detail}</p>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>
