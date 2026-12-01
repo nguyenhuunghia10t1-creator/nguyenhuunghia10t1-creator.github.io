@@ -1,0 +1,134 @@
+{
+  "badges": [
+    {
+      "code": "E1",
+      "label": "Nguồn chuẩn hóa / Pháp lý / Datasheet",
+      "color": "#0D9488",
+      "desc": "Văn bản pháp luật VN (NQ 202/2025, NĐ 293/2025, TT 29/2025, QCVN 31:2026, NQ 136/2024), thống kê vĩ mô (IEA, McD) và datasheet linh kiện (TI BQ76952, ESP32-S3)."
+    },
+    {
+      "code": "E2",
+      "label": "Dữ liệu công khai / Báo giá thị trường",
+      "color": "#0284C7",
+      "desc": "19 tổ chức pin/xe điện công khai tại Đà Nẵng, báo giá linh kiện LCSC/TI/Mouser (SL100), bảng giá tham chiếu DALY/JBD/JK/YR1035+/EBC-B20H và tài liệu hãng JBD [BS1–BS3]."
+    },
+    {
+      "code": "EST",
+      "label": "Ước lượng định lượng có công thức",
+      "color": "#D97706",
+      "desc": "Phễu SAM 36 tổ chức (kiểm chéo 2 chiều), dự phóng 240→660 bộ, BOM 430k, biến phí 570k, hòa vốn 30 bộ/tháng, vốn mồi 96,25 tr và hoàn vốn 3,42–3,89 năm."
+    },
+    {
+      "code": "H",
+      "label": "Giả thuyết & Kế hoạch cần kiểm chứng",
+      "color": "#EA580C",
+      "desc": "Mức lỗ bảo hành 1,5–3,0 tr/ca, tỷ lệ đặt lại ≥75%, mức sẵn sàng chi trả 850k, điều khoản 6 nhóm đối tác (0/6 MOU) và điều kiện Pivot PA2."
+    },
+    {
+      "code": "E3",
+      "label": "Khảo sát B2B thực địa có biên bản",
+      "color": "#7C3AED",
+      "desc": "Hiện trạng 0/12 tổ chức (8 xưởng + 2 xe cũ + 2 đội xe). Là Cổng cứng bắt buộc trước khi chi 24,25 triệu sản xuất lô đầu 50 bộ."
+    },
+    {
+      "code": "LB/TECH",
+      "label": "Minh chứng Lab nội bộ PBL5",
+      "color": "#334155",
+      "desc": "Mốc 24/11/2026: RF SOH LFP @30°C Macro-MAE 0,8973 pp, 110/110 pytest PASS, mẫu 1S1P/2S1P đo thực tế; thương mại 48V–40A hiện hardware_validated = false."
+    }
+  ],
+  "contradictions": [
+    {
+      "old": "Phiên bản nháp trước: Lấy máy chẩn đoán bàn PA2 (2,5 tr · 8 bộ Y1) làm sản phẩm chính",
+      "issue": "Toàn bộ 8 hồ sơ BMC chốt của nhóm đã hợp nhất sang BMS nhúng bán lặp lại nhanh cho xưởng pin.",
+      "fix": "Chốt SmartBMS Core 48V–40A (850k sỉ B2B · 240 bộ Y1) làm mô hình chính (PA1); giữ máy chẩn đoán PA2 (~2,5 tr, BOM 1,5 tr) làm Phương án Pivot H1 nếu [E3] từ chối đổi BMS."
+    },
+    {
+      "old": "Lệch thời hạn bảo hành giữa C$ (ghi '12 tháng') và 7 khối còn lại (ghi '7 ngày 1:1 + 3 tháng sửa')",
+      "issue": "Quỹ bảo hành 35k/bộ (4,12%) và thiết kế gioăng tháo lắp không khớp với bảo hành 12 tháng kiểu nhà phân phối lớn.",
+      "fix": "Thống nhất toàn hệ thống: Đổi 1-đổi-1 trong 7 ngày (SLA 24–48h tại ĐN) + Sửa miễn phí 3 tháng (2–3 ngày) + Event Log miễn phí trọn đời + Sửa giá linh kiện sau 3 tháng."
+    },
+    {
+      "old": "Một số chỗ ghi 'vỏ nhôm CNC nguyên khối đã đạt IP65'",
+      "issue": "CNC nguyên khối tốn 150k–250k làm vỡ BOM 430k; đổ keo chết không sửa được trong 3 tháng; IP65 chưa qua kiểm định IEC 60529.",
+      "fix": "Thống nhất: Vỏ nhôm định hình A6063-T5 anod (~55k tại Liên Chiểu) + Conformal Coating & gioăng silicon tháo lắp, ghi rõ 'hướng tới IP65, chưa nghiệm thu'."
+    },
+    {
+      "old": "Lệch dòng chi tiết trong Full BOM 430k giữa KP (ESP32-S3 95k theo LCSC) và C$ (ESP32-S3 + Buck 65k)",
+      "issue": "Báo giá LCSC SL100 xác thực ESP32-S3 riêng đã $3,57–$4,15 (91k–106k) còn BQ76952 là $1,94–$2,58 (50k–66k).",
+      "fix": "Giữ nguyên tổng BOM 430k và hợp nhất dòng con theo báo giá [E2] đã xác thực: ESP32-S3 95k + BQ76952 65k + 8 MOSFET/Shunt/Buck 120k + Nhôm đùn 55k + PCB 2oz 45k + Dây/Giắc/3 NTC 50k."
+    },
+    {
+      "old": "Lệch cơ chế hợp quy BLE & thời điểm lập pháp nhân (KP nêu HKD đến Y2 vs C$ nêu TNHH từ Q1 Y1)",
+      "issue": "Module BLE công suất cao vẫn cần hợp quy tại VN nếu EIRP ≥ 60 mW; HKD không được chuyển lỗ Năm 1 (−43,6 tr) để giảm thuế TNDN Năm 4.",
+      "fix": "Áp dụng cơ chế mạnh nhất từ cả 2 khối: Khóa BLE ≤ +9 dBm (~13–16 mW EIRP < 60 mW, TT 29/2025) để miễn hợp quy + Thành lập TNHH siêu nhỏ (TT 132/2018) ngay Q1 Năm 1."
+    },
+    {
+      "old": "Nhận định sơ bộ rằng BMS Trung Quốc giá rẻ không có log lịch sử hay báo SOC",
+      "issue": "Đối chiếu datasheet JBD [BS1–BS3] ngày 01/12/2026 cho thấy SP14S004 (7–14S) đã có BT/SOC và DB24SA08 đã lưu lịch sử xả.",
+      "fix": "Áp dụng kỷ luật V2 của khối VP: So sánh sòng phẳng cả SP14S004, SP17S005 (15–16S), DB24SA08, DALY Smart (972k) và cấm 6 tuyên bố quá đà chưa có đối chứng trực tiếp."
+    }
+  ],
+  "ledger": [
+    {
+      "id": "E01",
+      "category": "E1 · Vĩ mô EV Việt Nam",
+      "summary": "IEA [4]: ~735.000 xe điện 2 bánh tại VN năm 2025 (>20% thị phần, #1 Đông Nam Á); McD/VnExpress [9]: 973.247 xe máy điện 9 tháng đầu 2026 (+90,5% YoY, 32,2% thị phần).",
+      "implication": "Xác nhận sóng tăng trưởng thực của thị trường pin xe điện 2 bánh, tạo nhu cầu đóng mới & nâng cấp pin hậu mãi."
+    },
+    {
+      "id": "E02",
+      "category": "E1 · Địa bàn Đà Nẵng mới",
+      "summary": "Đà Nẵng cũ có 10.008 xe máy điện (12/2021) [10]; sau NQ 202/2025/QH15 sáp nhập Quảng Nam có dân số >3,06 triệu [11] → ngoại suy 105k–123k xe 2W điện năm 2026.",
+      "implication": "Tạo cầu Top-down ~100–125 Smart BMS/tháng tại Đà Nẵng và ~500–600/tháng tại Miền Trung."
+    },
+    {
+      "id": "E03",
+      "category": "E2 → EST · Phễu 19 OrgID",
+      "summary": "19 tổ chức công khai tại ĐN (11 xưởng pin, 2 hệ thống xe cũ, 6 đội xe — tách OrgID khỏi chi nhánh SiteID như Như Yến 3 cơ sở = 1 OrgID) → chia 20% hiện diện online × hệ số lọc = 36 SAM (12 xưởng CS1).",
+      "implication": "Khớp kiểm chéo 2 chiều: Bottom-up 84–108 pack/tháng ≈ Top-down 70–113 pack/tháng tại Đà Nẵng lõi."
+    },
+    {
+      "id": "E04",
+      "category": "E2 · Đối thủ & BS1–BS3",
+      "summary": "DALY Dumb 327k; JBD SP14S004 (7–14S BT) ~420k lẻ; SP17S005 (10–17S 40A); DB24SA08 (có log); DALY Balance/JK 697k–850k; DALY Smart 13S 40A 972k (BH 12T); YR1035+ 0,8–1,75 tr; EBC-B20H 5,5–6,8 tr.",
+      "implication": "Định vị SmartBMS Core 850k sỉ B2B rẻ hơn DALY Smart 122k và giữ PA2 (~2,5 tr) làm Pivot nếu xưởng từ chối đổi BMS."
+    },
+    {
+      "id": "E05",
+      "category": "LB/TECH · Lõi PBL5 (24/11/2026)",
+      "summary": "Random Forest SOH (RT-Batt/HUST v2, LFP @30°C) đạt Macro-MAE 0,8973 pp; 110/110 pytest PASS; mẫu 1S1P đo thực tế & thiết kế 2S1P. Thương mại 13S–16S 48V–40A là hardware_validated = false.",
+      "implication": "Chứng minh năng lực thuật toán/phần mềm thực nhưng khóa cứng cổng an toàn 48V (B01–B14) trước khi giao xưởng."
+    },
+    {
+      "id": "E06",
+      "category": "E2 · Báo giá BOM & Linh kiện (KP1–KP2)",
+      "summary": "LCSC SL100 (tỷ giá 25,5k–26k): TI BQ76952 $1,94–$2,58 (50k–66k), ESP32-S3-WROOM-1 $3,57–$4,15 (91k–106k); nhôm đùn A6063-T5 tại Liên Chiểu/Hòa Cầm ~45k–55k; SMT nội địa có VAT.",
+      "implication": "Xác thực tính khả thi của Full BOM 430k và tổng biến phí 570k/bộ tại quy mô lô 50–150 bộ."
+    },
+    {
+      "id": "E07",
+      "category": "E1 · Pháp lý phát sóng & Pin 2025–2026",
+      "summary": "TT 29/2025/TT-BKHCN (hiệu lực 31/12/2025) + QCVN 54:2020/BTTTT miễn hợp quy BLE < 60 mW EIRP; TT 13/2026/TT-BXD + QCVN 31:2026/BXD (09/10/2026) quy chuẩn pin xe điện.",
+      "implication": "Khóa BLE ≤ +9 dBm (~13–16 mW) tiết kiệm hàng chục triệu chi phí hợp quy; thiết kế theo ngưỡng QCVN 31 tăng sức bán B2B."
+    },
+    {
+      "id": "E08",
+      "category": "E1 · Lao động, Pháp nhân & Hệ sinh thái ĐN",
+      "summary": "NĐ 293/2025/NĐ-CP (lương tối thiểu Vùng II), TT 132/2018/TT-BTC (TNHH siêu nhỏ), QĐ 4640/QĐ-UBND (thành lập DNIC 01/11/2026), NQ 136/2024/QH15 (ưu đãi thuế 5 năm — giữ làm upside).",
+      "implication": "Đảm bảo tính pháp lý cho việc chuyển lỗ Năm 1 (−43,6 tr), xuất hóa đơn VAT B2B và chi phí nhân sự Bậc 2."
+    },
+    {
+      "id": "E09",
+      "category": "EST · Mô hình Tài chính 4 Năm",
+      "summary": "P = 850k, v = 570k, CM = 280k (32,94%), F₁ = 8,40 tr (Q₀ = 30/tháng, Q4 Y1), F₂ = 10,50 tr (Q₀₂ = 38/tháng từ Y3), Vốn mồi 96,25 tr, Doanh thu 204→357→459→561 tr, Hoàn vốn 3,42–3,89 năm.",
+      "implication": "Chứng minh mô hình sống sót với vốn sinh viên 13,75 tr/người nhưng bắt buộc mở rộng Miền Trung từ Năm 2."
+    },
+    {
+      "id": "E10",
+      "category": "E3 · Khảo sát thực địa & Đối tác",
+      "summary": "Hiện trạng khảo sát B2B: 0/12 tổ chức (8 xưởng + 2 xe cũ + 2 đội xe); đối tác ký MOU: 0/6 nhóm KP.",
+      "implication": "Mọi dự phóng mang nhãn [EST/H]; tuyệt đối không chi 24,25 tr sản xuất lô đầu trước khi đạt ≥5/8 xưởng xác nhận pain và 1–2 đơn thử trả tiền thật."
+    }
+  ]
+}

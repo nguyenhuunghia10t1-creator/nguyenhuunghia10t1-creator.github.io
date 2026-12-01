@@ -1,0 +1,218 @@
+@import "tailwindcss";
+
+:root {
+  --bg-cream: #FAF7F2;
+  --bg-cream-alt: #F3EDE2;
+  --bg-slate: #111827;
+  --bg-slate-card: #1A2334;
+  --bg-sage: #E8F3EC;
+  --ink-primary: #111827;
+  --ink-secondary: #475569;
+  --accent-teal: #0D9488;
+  --accent-teal-dark: #0F766E;
+  --accent-coral: #E85D3F;
+  --accent-amber: #F5B82E;
+  --font-display: 'Plus Jakarta Sans', 'Be Vietnam Pro', system-ui, sans-serif;
+  --font-body: 'Be Vietnam Pro', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: var(--font-body);
+  background-color: var(--bg-cream);
+  color: var(--ink-primary);
+}
+
+/* Projector Stage Mode Typography Boost & Scene Framing */
+html[data-mode="present"] {
+  font-size: 17.5px;
+}
+
+@media (min-width: 1440px) {
+  html[data-mode="present"] {
+    font-size: 18.5px;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Signature Tactile Hardware Editorial Cards (inspired by nowaplanet stepped/offset framing) */
+@layer components {
+  .tactile-card {
+    background: #FFFFFF;
+    border: 2px solid #111827;
+    border-radius: 6px;
+    box-shadow: 4px 4px 0px #111827;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .tactile-card-hover:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0px #0D9488;
+  }
+
+  .tactile-card-dark {
+    background: #1A2334;
+    border: 2px solid #334155;
+    border-radius: 6px;
+    box-shadow: 4px 4px 0px #060911;
+  }
+
+  .tactile-card-coral {
+    background: #FFFFFF;
+    border: 2px solid #111827;
+    border-radius: 6px;
+    box-shadow: 5px 5px 0px #E85D3F;
+  }
+
+  .tactile-card-teal {
+    background: #FFFFFF;
+    border: 2px solid #111827;
+    border-radius: 6px;
+    box-shadow: 5px 5px 0px #0D9488;
+  }
+
+  .tactile-btn-primary {
+    background: #E85D3F;
+    color: #FFFFFF;
+    border: 2px solid #111827;
+    border-radius: 5px;
+    box-shadow: 3px 3px 0px #111827;
+    transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+  }
+
+  .tactile-btn-primary:hover {
+    background: #D94D2F;
+    transform: translate(-1.5px, -1.5px);
+    box-shadow: 4.5px 4.5px 0px #111827;
+  }
+
+  .tactile-btn-primary:active {
+    transform: translate(1.5px, 1.5px);
+    box-shadow: 1.5px 1.5px 0px #111827;
+  }
+
+  .tactile-btn-secondary {
+    background: #FFFFFF;
+    color: #111827;
+    border: 2px solid #111827;
+    border-radius: 5px;
+    box-shadow: 3px 3px 0px #111827;
+    transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+  }
+
+  .tactile-btn-secondary:hover {
+    background: #FAF7F2;
+    transform: translate(-1.5px, -1.5px);
+    box-shadow: 4.5px 4.5px 0px #0D9488;
+  }
+}
+
+/* Yellow highlight marker like nowaplanet founder/device accents */
+.amber-highlight {
+  background: linear-gradient(180deg, transparent 58%, rgba(245, 184, 46, 0.55) 58%);
+  padding: 0 3px;
+}
+
+/* Subtle engineering dot-grid background texture */
+.bg-tech-grid-light {
+  background-image: radial-gradient(rgba(17, 24, 39, 0.08) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.bg-tech-grid-dark {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Signature 2-row stepped-pixel seam transition between narrative color bands */
+.seam-dither {
+  height: 16px;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  display: block;
+}
+
+/* Clean Markdown Prose inside expandable drawers/cards */
+.md-prose h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  margin-top: 1rem;
+  margin-bottom: 0.45rem;
+}
+
+.md-prose p {
+  margin-bottom: 0.65rem;
+  line-height: 1.65;
+}
+
+.md-prose ul, .md-prose ol {
+  margin-left: 1.2rem;
+  margin-bottom: 0.75rem;
+  list-style-type: disc;
+}
+
+.md-prose ol {
+  list-style-type: decimal;
+}
+
+.md-prose li {
+  margin-bottom: 0.35rem;
+  line-height: 1.55;
+}
+
+.md-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  margin: 0.75rem 0;
+}
+
+.md-prose th, .md-prose td {
+  border: 1px solid #CBD5E1;
+  padding: 0.45rem 0.6rem;
+  text-align: left;
+}
+
+.md-prose th {
+  background: #F1F5F9;
+  font-weight: 700;
+}
+
+.md-prose blockquote {
+  border-left: 4px solid #E85D3F;
+  padding: 0.5rem 0.85rem;
+  background: rgba(232, 93, 63, 0.06);
+  margin: 0.75rem 0;
+  font-size: 0.9rem;
+}
+
+/* Clean scroll offset beneath sticky navbar */
+.pitch-scene {
+  scroll-margin-top: 72px;
+}
+
+/* Presenter Mode clean section spacing */
+html[data-mode="present"] .pitch-scene {
+  min-height: calc(100vh - 68px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 2.5rem;
+  padding-bottom: 5.5rem;
+}
+
+/* Prevent accidental horizontal overflow on mobile */
+body {
+  overflow-x: hidden;
+}

@@ -1,0 +1,146 @@
+[
+  {
+    "id": "QA-01",
+    "block": "VP",
+    "tags": ["850k", "JBD", "420k", "đắt gấp đôi", "V_net", "cạnh tranh", "SP14S004", "DB24SA08"],
+    "question": "Tại sao xưởng phải trả 850k/bộ (gấp đôi JBD SP14S004 ~420k) khi JBD cũng có Bluetooth, SOC và DB24SA08 thậm chí có lưu log?",
+    "shortAnswer": "Nhóm KHÔNG cạnh tranh ở phân khúc pack giá rẻ 2,5–3,5 tr mà đánh vào pack tầm trung–cao 5,5–9,0 tr (chênh 430k chỉ bằng 4,8–7,8% giá pack và rẻ hơn DALY Smart 972k tới 122k). Hơn nữa JBD SP14S004 chỉ hỗ trợ 7S–14S (thiếu 15S–16S LFP) và app EN/CN thiếu quy trình bảo hành xưởng. Nếu xưởng bán gói 'Pin SmartBMS-AI' cộng thêm 250k–350k, chênh lệch ròng chỉ còn 80k–180k/bộ — chỉ cần tránh 1 ca bảo hành oan (1,5–3,0 tr) mỗi 9–37 bộ (hoặc 2–3 ca trên lô 10 bộ khi chưa cộng giá pack theo công thức V_net) là đã có lãi ròng, kèm hỗ trợ tại Đà Nẵng 24–48h.",
+    "evidence": ["[E2] Bảng giá JBD/DALY [BS1–BS3]", "[EST] Công thức V_net & Buyer Waterfall", "[H] Mức lỗ 1,5–3,0 tr/ca"],
+    "guardrail": "Không phủ nhận JBD có BLE hay log; nhấn mạnh so sánh giá lẻ JBD 420k với giá sỉ SmartBMS 850k mới là minh họa và cần đối chứng báo giá sỉ B2B + đo thực địa."
+  },
+  {
+    "id": "QA-02",
+    "block": "CS",
+    "tags": ["36 tổ chức", "12 xưởng", "Đà Nẵng", "thị trường nhỏ", "19 cơ sở", "OrgID", "TAM", "SAM"],
+    "question": "Đà Nẵng lõi chỉ có 36 tổ chức SAM và 12 xưởng CS1 mục tiêu — thị trường có quá nhỏ để sống không?",
+    "shortAnswer": "Chính bài kiểm tra độ nhạy của nhóm chứng minh nếu đứng yên ở 120 bộ/năm thì giá hòa vốn buộc phải lên 1,41 triệu (gấp 3,36 lần JBD — bất khả thi). Do đó Đà Nẵng lõi (36 SAM / 12 CS1, kiểm chéo 2 chiều: 84–108 pack/tháng bottom-up khớp 100–125 BMS/tháng top-down) chỉ là bãi đáp kiểm chứng Năm 1 (chỉ cần 3/12 xưởng = 25% để hòa vốn tháng ở Q4). Khả năng sinh lời và hoàn vốn (3,42–3,89 năm) đến từ mở rộng đồng tâm sang Đà Nẵng mới (~52 tổ chức, Y2) và Miền Trung (~380 tổ chức / 110–130 xưởng mục tiêu, Y3–Y4 — chỉ cần 8 xưởng < 7% thị phần).",
+    "evidence": ["[E2] 19 OrgID công khai ĐN", "[E1] 973.247 xe 9T/2026 & NQ 202/2025", "[EST] Kiểm chéo 2 chiều & Độ nhạy 120 bộ"],
+    "guardrail": "Luôn phân biệt rõ 12 xưởng CS1 mục tiêu trong phễu SAM với 12 tổ chức khảo sát [E3] (8 xưởng + 2 xe cũ + 2 đội xe)."
+  },
+  {
+    "id": "QA-03",
+    "block": "CS",
+    "tags": ["mua lại", "chu kỳ", "3-8 năm", "OrgID", "SiteID", "tồn kho ảo", "Anchor", "CS1-A"],
+    "question": "Mạch BMS nằm trong pack pin bền 3–8 năm, vậy doanh thu lặp lại lấy từ đâu?",
+    "shortAnswer": "Tách rõ 2 tầng tiêu dùng: chủ xe cuối (CS5) thay pin sau 3–5 năm (NMC) hoặc 5–8 năm (LFP), nhưng khách trả tiền là XƯỞNG ĐÓNG PIN (CS1) gia công pack mới mỗi tuần. Một xưởng Anchor (CS1-A, đóng 14–16 pack/tháng, chiếm 8–10 bộ/tháng) sẽ đặt lại mỗi 2–4 tuần (12–24 đơn/năm); xưởng vừa (CS1-B) đặt lại mỗi 2–2,5 tháng. Nhóm tách OrgID khỏi SiteID để không đếm trùng chi nhánh và chỉ tính Active Repeat khi xưởng lắp xong ≥70% lô đầu + ký đơn 2 trả tiền.",
+    "evidence": ["[EST] Cơ chế tái đặt hàng 2 tầng", "[EST] 3 trạng thái OrgID chống tồn kho ảo"],
+    "guardrail": "Nêu rõ rủi ro phụ thuộc xưởng Anchor CS1-A: nếu chỉ chốt được xưởng vừa CS1-B (4 bộ/tháng) sẽ cần tới 8 xưởng đồng thời để đạt hòa vốn 30 bộ/tháng."
+  },
+  {
+    "id": "QA-04",
+    "block": "TECH",
+    "tags": ["1S1P", "2S1P", "48V", "hardware_validated", "cháy nổ", "an toàn", "AI", "BQ76952", "STOP"],
+    "question": "Nguyên mẫu PBL5 mới là 1S1P/2S1P (hardware_validated = false ở 48V), nếu AI đoán sai gây cháy pack 5,5–9 triệu thì sao?",
+    "shortAnswer": "Hai lớp chốt chặn tuyệt đối: (1) Kiến trúc phần cứng bảo vệ độc lập 100% — ngắt quá áp, thấp áp, quá dòng, ngắn mạch và quá nhiệt do IC TI BQ76952 + 8 MOSFET thực thi trực tiếp, KHÔNG bao giờ đi qua AI hay BLE; (2) Cổng STOP cứng — cấm tuyệt đối gắn mạch chưa đạt 100% bài thử cắt độc lập B04–B07 & QUATEST 2 lên pin 48V thật của xưởng. Giai đoạn khảo sát chỉ mang vỏ cơ khí 85×60×14 mm và Dashboard phát lại dữ liệu PBL5.",
+    "evidence": ["[LB/TECH] PBL5 1S1P UT-01..04 & 110/110 pytest", "[E1] Datasheet TI BQ76952", "[H] Bộ 14 phép thử B01–B14"],
+    "guardrail": "Thẳng thắn xác nhận 48V–40A hiện là hardware_validated = false và chưa mở bán thương mại; đồng thời ghi nhận log UT-03/04 PBL5 đang được rà soát khép kín."
+  },
+  {
+    "id": "QA-05",
+    "block": "PIVOT",
+    "tags": ["0/12", "E3", "khảo sát", "PA2", "Pivot", "máy chẩn đoán", "2,5 triệu", "EBC-B20H", "YR1035+"],
+    "question": "Nhóm hiện có 0/12 phỏng vấn B2B [E3] — nếu ra thực địa xưởng nhất quyết không chịu thay mạch JBD/DALY trong pack thì sao?",
+    "shortAnswer": "Nhóm đã thiết kế sẵn cơ chế giải ngân theo cổng và Phương án Pivot định lượng PA2: Nếu khảo sát 12 tổ chức [E3] (ngưỡng ≥5/8 xưởng) cho thấy xưởng chỉ cần đo kiểm mà không đổi BMS nhúng, nhóm tái đóng gói cùng lõi cảm biến + AI thành Thiết bị chẩn đoán SOH/SOC để bàn PA2 (~2,50 triệu bán ra, BOM ~1,50 triệu), lấp đúng khoảng trống giữa đồng hồ nội trở YR1035+ (0,8–1,75 tr, không đo dung lượng) và máy xả tải EBC-B20H (5,5–6,8 tr, nặng 9,6 kg, mất 3–5 giờ/pack). Chưa tốn 1 đồng nào vào lô đầu 24,25 tr trước khi qua cổng này.",
+    "evidence": ["[E3] Hiện trạng 0/12 · Cổng ≥5/8 xưởng", "[E2] Giá YR1035+ & EBC-B20H", "[EST] Phương án Pivot PA2 (~2,5 tr)"],
+    "guardrail": "Không được nói đã có khách đặt cọc hay đã khảo sát xong; lời khen miệng được xếp vào M0 và loại khỏi điều kiện mở cổng."
+  },
+  {
+    "id": "QA-06",
+    "block": "C$",
+    "tags": ["giá thành toàn phần", "full unit cost", "570k", "1.032k", "khấu hao", "CAPEX", "30 triệu"],
+    "question": "Giá thành toàn phần của 1 bộ mạch là bao nhiêu? Nhóm đã tính khấu hao máy móc 30 triệu và bản quyền phần mềm chưa?",
+    "shortAnswer": "Tách rõ biến phí tiền mặt (570k/bộ) và giá thành toàn phần kế toán (v + F/Q + Khấu hao 30 tr / 3 năm = 10 tr/năm): Năm 1 (240 bộ) là 1.031.667 đ (lỗ kế toán −182k/bộ), giảm nhanh xuống 833.810 đ ở Năm 2 (420 bộ — chính thức có lãi EBIT +16k/bộ dưới giá bán 850k!), 821.852 đ ở Năm 3 và 760.909 đ ở Năm 4 (biên EBIT 10,5%). Toàn bộ công cụ phát triển (KiCad, ESP-IDF, Flutter, PyTorch, dữ liệu CC BY 4.0) là mã nguồn mở hợp lệ thương mại (0 đ); phí App Store 215k/tháng đã nằm trong OPEX và 1,8 tr đăng ký SHTT + 3,0 tr QUATEST 2 nằm trong 30 tr CAPEX.",
+    "evidence": ["[EST] Bảng giá thành toàn phần Y1–Y4", "[E1] Giấy phép OSS Apache 2.0 / BSD / CC BY 4.0", "[E1] TT 211/2016 & TT 263/2016 SHTT"],
+    "guardrail": "Nêu rõ khấu hao 10 tr/năm chỉ là khoản phi tiền mặt phục vụ tính EBIT và thuế TNDN, không phải dòng tiền chi ra hàng năm."
+  },
+  {
+    "id": "QA-07",
+    "block": "C$",
+    "tags": ["BOM", "430k", "LCSC", "nhôm đùn", "CNC", "BQ76952", "ESP32-S3", "±20%", "stress test"],
+    "question": "Lô nhỏ 50–150 bộ làm sao đạt BOM 430k? Nếu giá linh kiện tăng +20% hoặc xưởng ép giá −20% thì sao?",
+    "shortAnswer": "BOM 430k được khóa nhờ 3 đòn bẩy: (1) Dual-sourcing LCSC/Thegioiic + TI/Mouser (ESP32-S3 ~95k + BQ76952 ~65k theo báo giá LCSC SL100); (2) Dùng vỏ nhôm định hình tản nhiệt A6063-T5 gia công tại Liên Chiểu (~55k), loại bỏ CNC nguyên khối (150–250k làm vỡ BOM); (3) Ghép panel V-cut PCB 2oz + SMT trong nước (55k). Stress test ±20%: nếu BOM +20% (516k), điểm hòa vốn vượt trần 40 bộ nhảy sang Bậc 2 (55 bộ/tháng); nếu giá giảm −20% (680k) thì BEP 77–96 bộ/tháng bất khả thi → khóa sàn cứng ≥780k (BEP = 40) hoặc Pivot PA2.",
+    "evidence": ["[E2] Báo giá LCSC / TI / Mouser SL100", "[EST] Bảng BOM 430k đã hợp nhất", "[EST] Kiểm tra độ nhạy ±20%"],
+    "guardrail": "Khi gọi hàng 100% từ TI/Mouser Mỹ cho lô đầu sẽ cộng thêm ~50k–70k/bộ; chỉ dùng nguồn Mỹ cho 10 mẫu Golden Sample và dự phòng."
+  },
+  {
+    "id": "QA-08",
+    "block": "C$",
+    "tags": ["8,4 triệu", "OPEX", "Sweat Equity", "lương", "nhảy bậc", "F1", "F2", "10,5 triệu"],
+    "question": "Định phí chỉ 8,40 triệu/tháng cho đội 7 người có quá ảo không? Lương founder ở đâu?",
+    "shortAnswer": "Nhóm công khai vận hành theo cơ chế Sweat Equity trong Năm 1–2 (không ẩn lương mà ghi rõ trong 4 giới hạn mô hình): trích 3,80 tr/tháng phụ cấp cứng cho 2 đầu mối chuyên trách (2,0 tr kỹ thuật/bảo hành + 1,8 tr B2B/điều phối), 2,0 tr thuê phòng QC 20 m² tại Hòa Khánh, 1,1 tr đi lại demo, 0,9 tr điện/tiêu hao, 0,6 tr hạ tầng số và 0% phí sàn TMĐT. Đặc biệt, nhóm xây Quy tắc nhảy bậc: ngay khi sản lượng vượt 40 bộ/tháng từ Năm 3, định phí tự động nhảy thêm +2,10 tr lên F₂ = 10,50 tr/tháng (bổ sung CTV kỹ thuật theo NĐ 293/2025 + gửi bảo hành liên tỉnh), với điểm hòa vốn mới 38 bộ < 40 nên không bị sụt dòng tiền.",
+    "evidence": ["[EST] Cơ cấu F₁ = 8,40 tr & F₂ = 10,50 tr", "[E1] NĐ 293/2025/NĐ-CP lương tối thiểu Vùng II"],
+    "guardrail": "Thừa nhận từ 2027+ nếu chuyển sang trả lương kỹ sư toàn thời gian thị trường, cần mở rộng sản lượng hoặc gọi vốn tăng trưởng."
+  },
+  {
+    "id": "QA-09",
+    "block": "C$",
+    "tags": ["96,25 triệu", "vốn mồi", "13,75 triệu", "công nợ", "50/50", "hoàn vốn", "3,42", "3,89", "NPV", "IRR"],
+    "question": "Vì sao vốn mồi chính xác là 96,25 triệu? Nhóm lấy đâu ra tiền và xoay xở ra sao nếu xưởng đòi công nợ?",
+    "shortAnswer": "96,25 triệu (= 13,75 triệu × 7 thành viên góp trong ngưỡng Affordable Loss) gồm 4 cấu phần khóa chéo: 30,00 tr CAPEX/SHTT + 33,60 tr bù thâm hụt vận hành Q1–Q3 Năm 1 + 24,25 tr vốn lưu động lô 50 bộ đầu tiên (gồm 4 bộ dự phòng đổi) + 8,40 tr đệm thanh khoản bằng đúng 1 tháng F₁. Điều khoản thương mại chuẩn là 50% cọc khi chốt đơn – 50% khi bàn giao nghiệm thu; nếu xưởng lớn yêu cầu công nợ 15–30 ngày, chỉ mở giới hạn 5–10 bộ/xưởng từ đơn lặp lại thứ 3 và luôn khóa trong trần đệm 8,40 tr.",
+    "evidence": ["[EST] Bảng vốn mồi 96,25 tr", "[EST] Dòng tiền 4 năm: Hoàn vốn 3,42–3,89 năm · NPV +7,35 tr · IRR 17,4%"],
+    "guardrail": "Nêu trung thực nếu chiết khấu luôn 24,25 tr NWC nằm trong tồn kho với r=10% thì NPV ≈ −0,34 tr (IRR ≈ 9,85%), nhấn mạnh hiệu quả thật sự bung mạnh từ Năm 4–5."
+  },
+  {
+    "id": "QA-10",
+    "block": "CR",
+    "tags": ["bảo hành", "7 ngày", "3 tháng", "12 tháng", "35k", "IP65", "gioăng", "DALY Smart"],
+    "question": "Tại sao chỉ bảo hành 7 ngày 1-đổi-1 + 3 tháng sửa miễn phí (ngắn hơn DALY Smart 12 tháng), và quỹ 35k/bộ có đủ không?",
+    "shortAnswer": "Lỗi phần cứng/lắp ráp mạch công suất bộc lộ tập trung ngay giai đoạn chạy rà ban đầu. Kỷ luật tài chính startup giới hạn quỹ dự phòng ở 35k/bộ (4,12% giá bán), đủ chi trả tới 6,14% đổi mới toàn phần hoặc 20–25% sửa chữa cấp linh kiện. Nhờ thiết kế phủ Conformal Coating + gioăng silicon tháo lắp được (không đổ keo epoxy chết), nhóm sửa được linh kiện lẻ tại Đà Nẵng trong 2–3 ngày thay vì vứt nguyên bo. Hết 3 tháng, xưởng vẫn dùng Event Log miễn phí trọn đời và sửa giá linh kiện ưu đãi; nếu lô đầu 50 bộ có ≥2 bo lỗi là dừng ngay để rà thiết kế.",
+    "evidence": ["[EST] Quỹ bảo hành 35k/bộ (4,12%)", "[EST] Thiết kế gioăng tháo lắp & SLA 24–48h"],
+    "guardrail": "Thống nhất dùng chuẩn 7 ngày 1-đổi-1 + 3 tháng sửa miễn phí (loại bỏ chi tiết nhầm '12 tháng' ở bản nháp C$) và không khẳng định 'đã đạt IP65'."
+  },
+  {
+    "id": "QA-11",
+    "block": "CH",
+    "tags": ["Shopee", "Lazada", "B2C", "SaaS", "thuê bao", "Asset Sale", "cháy nổ"],
+    "question": "Tại sao bỏ qua Shopee/Lazada và không thu phí thuê bao SaaS hàng tháng để tăng định giá?",
+    "shortAnswer": "Hai lý do thực tế thị trường Việt Nam: (1) Pin Lithium 48V–51,2V có rủi ro cháy nổ cao nếu người mua DIY tự hàn đấu sai thứ tự dây — loại bỏ sàn TMĐT bán lẻ giúp triệt tiêu rủi ro pháp lý/thương hiệu và giữ 0% phí sàn; (2) Chủ xưởng pin hạch toán giá mạch một lần vào giá thành bộ pin 5,5–9 tr và phản đối phí thuê bao hàng tháng cho từng pack đã bán → 100% Bán đứt (Asset Sale) ở Năm 1 để mở rộng nhanh, chỉ xem xét SaaS khi tiến sang phân khúc đội xe CS3 dài hạn.",
+    "evidence": ["[EST] 100% Direct B2B & 100% Asset Sale Y1", "[H] Hành vi mua của xưởng pin ĐN"],
+    "guardrail": "Không loại trừ vĩnh viễn: phụ kiện cáp/giắc và SaaS đội xe CS3 được giữ sẵn là tùy chọn từ Năm 2–3 trở đi nhưng không tính vào doanh thu cơ sở."
+  },
+  {
+    "id": "QA-12",
+    "block": "KP",
+    "tags": ["hợp quy", "BLE", "QCVN", "TT 29/2025", "QCVN 54", "QCVN 31", "pháp lý", "Class 9"],
+    "question": "ESP32-S3 phát sóng Bluetooth có phải chứng nhận hợp quy tốn hàng chục triệu không? Còn QCVN pin mới thì sao?",
+    "shortAnswer": "Nhóm đã rà soát văn bản pháp lý 2025–2026: (1) Theo Thông tư 29/2025/TT-BKHCN (hiệu lực 31/12/2025) và QCVN 54:2020/BTTTT, thiết bị 2,4 GHz có EIRP < 60 mW (~17,78 dBm) được MIỄN chứng nhận hợp quy — nhóm khóa cứng công suất phát BLE của ESP32-S3 ở mức ≤ +9 dBm (~13–16 mW EIRP ≪ 60 mW) và tắt hoàn toàn Wi-Fi trong firmware thương mại; (2) Với QCVN 31:2026/BXD (hiệu lực 09/10/2026), SmartBMS bán mạch rời (không bán pack nguyên khối) nhưng lấy ngưỡng của QCVN 31 làm chuẩn thử nghiệm để giúp xưởng CS1 tăng lợi thế tuân thủ; (3) Chỉ gửi mạch trần (~185g, không cell pin) nên miễn quy định hàng nguy hiểm Class 9 / UN 38.3.",
+    "evidence": ["[E1] TT 29/2025/TT-BKHCN & QCVN 54:2020/BTTTT", "[E1] TT 13/2026/TT-BXD & QCVN 31:2026/BXD"],
+    "guardrail": "Cần lưu hồ sơ đo kiểm công suất phát thực tế tại QUATEST 2 để chứng minh EIRP < 60 mW nếu cơ quan quản lý kiểm tra."
+  },
+  {
+    "id": "QA-13",
+    "block": "KP",
+    "tags": ["0/6 MOU", "đối tác", "tại sao hợp tác", "50 bộ", "Win-Win", "Coopetition", "KP5", "DNIC"],
+    "question": "Nhóm có 0/6 MOU và lô đầu chỉ 50 bộ (24,25 triệu) — tại sao nhà cung cấp, xưởng pin và đại lý chịu hợp tác với 7 sinh viên?",
+    "shortAnswer": "Mô hình Win–Win dựa trên lợi ích kinh tế thật, không xin xỏ: (1) KP1/KP2 (LCSC, xưởng cơ khí Liên Chiểu, SMT VN) nhận thanh toán 100% theo bảng giá công khai và bộ hồ sơ Gerber/V-cut/CAD chuẩn để chạy lấp công suất nhàn rỗi; (2) KP3 (Lab ĐHBK & QUATEST 2) gắn nghiên cứu PBL5/NCKH hoặc thu phí kiểm định chuẩn; (3) KP4 (xưởng Pilot) được cài cấu hình cell riêng, khấu trừ chênh lệch mẫu 990k→850k và giảm rủi ro đền bù 1,5–3 tr/ca; (4) KP5 (đại lý pin Miền Trung từ Y2) hưởng 5–7% hoa hồng giới thiệu mà KHÔNG phải ôm tồn kho hay gánh bảo hành.",
+    "evidence": ["[H] Ma trận Win–Win KP1–KP6", "[E1] QĐ 4640/QĐ-UBND thành lập DNIC 01/11/2026"],
+    "guardrail": "Khẳng định minh bạch hiện tại là 0/6 MOU ký chính thức và không lập liên doanh (JV) trong 4 năm đầu để giữ 100% IP."
+  },
+  {
+    "id": "QA-14",
+    "block": "KA",
+    "tags": ["QC", "30 phút", "công suất", "660 bộ", "trạm QC", "SMT", "lộ code", "IP"],
+    "question": "Một bàn QC 30 phút/bộ có quá tải khi lên 660 bộ/năm không? Làm sao tránh xưởng SMT sao chép mạch?",
+    "shortAnswer": "Đã tính chi tiết công suất giờ máy: ở Năm 4 (660 bộ/năm = 55 bộ/tháng), tổng thời gian QC là 27,5 giờ/tháng — nằm gọn trong định mức 45 giờ/tháng của 1 bàn QC ở Bậc 2 khi chia thành 6 lô × 110 bộ và rải lịch kiểm trước ngày giao. Để bảo vệ IP trong mô hình Fabless-Lite, xưởng SMT chỉ nhận file Gerber + BOM để hàn linh kiện lên mạch trắng; tuyệt đối KHÔNG gửi file firmware .bin/.hex hay mô hình AI — toàn bộ khâu nạp code, hiệu chuẩn, QC 100% và dán tem QR kích hoạt đều làm nội bộ tại phòng kỹ thuật nhóm.",
+    "evidence": ["[EST] Bảng công suất QC Y1–Y4 (10 → 27,5 h/tháng)", "[EST] Quy trình 15 bước Fabless-Lite"],
+    "guardrail": "Khi sản lượng vượt trần 75 bộ/tháng (sau Năm 4) phải bổ sung Test Jig thứ 2 và cập nhật lại Cost Structure."
+  },
+  {
+    "id": "QA-15",
+    "block": "R$",
+    "tags": ["thuế", "TNHH", "chuyển lỗ", "7,44 triệu", "VAT", "HKD", "NQ 136"],
+    "question": "Nhóm chọn mô hình pháp nhân nào để hợp pháp hóa việc chuyển lỗ Năm 1 và xuất hóa đơn VAT B2B?",
+    "shortAnswer": "Thành lập Công ty TNHH 2+ thành viên siêu nhỏ (theo TT 132/2018/TT-BTC) ngay từ Q1 Năm 1 (thống nhất cho cả khối R$, KP và C$). Lựa chọn này giải quyết 3 việc: (1) Xuất hóa đơn VAT khấu trừ chuẩn cho xưởng/đại lý B2B (giá có VAT 10% minh họa là 935k/bộ); (2) Chuyển lỗ kế toán Năm 1 (−43,60 tr EBIT) hợp pháp trong 5 năm để Năm 2–3 nộp 0 đ thuế TNDN và Năm 4 chỉ nộp 7,44 tr (20% trên 37,20 tr lãi tính thuế) — vượt trội so với Hộ kinh doanh phải nộp 1,5%–4,5% trên doanh thu mà không được chuyển lỗ; (3) Chính sách miễn thuế 5 năm theo NQ 136/2024/QH15 được giữ làm dư địa tích cực, không đưa vào dự phóng cơ sở.",
+    "evidence": ["[E1] TT 132/2018/TT-BTC & NQ 136/2024/QH15", "[EST] Bảng dòng tiền sau thuế 4 năm"],
+    "guardrail": "Ghi nhận trung thực chi phí kế toán dịch vụ ngoài (~1,0–1,5 tr/tháng) là khoản ngoài OPEX cơ sở cần dự trù khi mở rộng."
+  },
+  {
+    "id": "QA-16",
+    "block": "VP",
+    "tags": ["OOD", "STALE", "VALID", "0,8973", "SOH", "LFP", "NMC", "EvaluationGuard", "PBL5"],
+    "question": "Kết quả AI SOH 0,8973 pp trên tập RT-Batt LFP ở 30°C liệu có chạy đúng cho pin NMC ở nhiệt độ ngoài trời Đà Nẵng không?",
+    "shortAnswer": "KHÔNG tự suy diễn vượt miền dữ liệu! Nhóm công khai con số Macro-MAE 0,8973 pp [LB/TECH] mới chỉ được xác nhận trên tập LFP ở 30°C trong PBL5. Để giải quyết chênh lệch hóa học pin (LFP vs NMC) và nhiệt độ thực địa Đà Nẵng, kiến trúc dùng lớp EvaluationGuard gắn 3 nhãn trạng thái minh bạch: VALID (đủ điều kiện hiển thị SOH), OOD (lệch nhiệt độ/hóa học/chưa hiệu chuẩn → khóa chỉ số AI, không đoán bừa) và STALE (mất mẫu cảm biến → chỉ giữ bảo vệ phần cứng BQ76952). Dữ liệu thu từ 1–3 xưởng Pilot (KP4) sẽ dùng hiệu chuẩn riêng từng miền LFP và NMC.",
+    "evidence": ["[LB/TECH] RF SOH Macro-MAE 0,8973 pp (RT-Batt/HUST v2)", "[LB/TECH] 110/110 pytest PASS · EvaluationGuard"],
+    "guardrail": "Không bao giờ nói AI chính xác 99% trên mọi loại pin; chỉ cam kết sai số trên miền dữ liệu đã thẩm định (bài thử B09)."
+  }
+]

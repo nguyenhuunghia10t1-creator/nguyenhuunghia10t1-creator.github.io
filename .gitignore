@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.env
+.env.*
+
+# Local reference reports. The published pitch uses content/pitch/ and content/evidence/.
+content/bmc/
