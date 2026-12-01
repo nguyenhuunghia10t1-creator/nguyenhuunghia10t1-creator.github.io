@@ -89,7 +89,7 @@ export const BmcOverviewSection: React.FC = () => {
           <div className="max-w-3xl">
             <Eyebrow text="TỔNG THỂ · BUSINESS MODEL CANVAS · 9 KHỐI HỢP NHẤT" accent="coral" />
             <h2 className="font-display font-extrabold text-2xl sm:text-4xl text-[#111827] leading-tight mb-2">
-              Bức tranh tổng thể 9 khối SmartBMS Core 48V–40A
+              Bức tranh tổng thể 9 khối SmartBMS-AI
             </h2>
             <p className="text-sm sm:text-base text-slate-600">
               Bấm trực tiếp vào bất kỳ ô nào để nhảy tới chương thuyết trình tương ứng. Toàn bộ 9

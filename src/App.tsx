@@ -3,7 +3,6 @@ import { PresentationProvider } from './context/PresentationContext';
 import { TopProgressBar } from './components/chrome/TopProgressBar';
 import { Navbar } from './components/chrome/Navbar';
 import { ChaptersRail } from './components/chrome/ChaptersRail';
-import { PresenterHUD } from './components/chrome/PresenterHUD';
 import { SectionSeam } from './components/ui/Primitives';
 import { HeroSection } from './components/sections/HeroSection';
 import { PainSpineSection } from './components/sections/PainSpineSection';
@@ -76,8 +75,7 @@ export const App: React.FC = () => {
         <ClosingSection />
       </main>
 
-      {/* Dual-Mode Projector HUD + Instant Overlays */}
-      <PresenterHUD />
+      {/* Instant Overlays */}
       <BmcModal />
       <QrSplashModal />
     </PresentationProvider>

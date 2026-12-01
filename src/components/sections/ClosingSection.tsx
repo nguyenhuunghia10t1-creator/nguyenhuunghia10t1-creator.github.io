@@ -72,7 +72,7 @@ export const ClosingSection: React.FC = () => {
         {/* Oversized Wordmark Footer */}
         <div className="pt-6 border-t border-slate-800 flex flex-wrap items-center justify-between gap-4">
           <div className="font-display font-extrabold text-2xl sm:text-4xl tracking-tight text-slate-700 select-none">
-            SMARTBMS-AI <span className="text-[#0D9488]">48V–40A</span>
+            SMARTBMS<span className="text-[#0D9488]">-AI</span>
           </div>
           <div className="flex items-center gap-4 text-xs text-slate-400">
             <span>

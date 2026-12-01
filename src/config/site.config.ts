@@ -18,8 +18,7 @@ export interface SceneMeta {
 
 export const siteConfig = {
   projectName: 'SmartBMS-AI',
-  productBadge: '48V–40A',
-  productCode: 'SmartBMS Core 48V–40A · App Tiếng Việt',
+  productCode: 'SmartBMS-AI · Mạch BMS thông minh',
   course: 'Khởi nghiệp và Đổi mới sáng tạo',
   classGroup: 'Lớp 22PFIEV2 · Nhóm 1',
   university: 'Trường ĐH Bách khoa – ĐH Đà Nẵng (DUT)',

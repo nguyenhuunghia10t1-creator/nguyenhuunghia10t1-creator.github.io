@@ -11,7 +11,7 @@ import { siteConfig } from '../../config/site.config';
 import { usePresentation } from '../../context/PresentationContext';
 
 export const ChaptersRail: React.FC = () => {
-  const { activeScene, goToScene, mode, setBmcOpen, setQrOpen } = usePresentation();
+  const { activeScene, goToScene, setBmcOpen, setQrOpen } = usePresentation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [desktopExpanded, setDesktopExpanded] = useState(false);
 
@@ -83,8 +83,7 @@ export const ChaptersRail: React.FC = () => {
       </aside>
 
       {/* Mobile Bottom Dock (Explorer on phones scanned via QR) */}
-      {mode === 'explore' && (
-        <div className="lg:hidden fixed bottom-3 left-3 right-3 z-40">
+      <div className="lg:hidden fixed bottom-3 left-3 right-3 z-40">
           {mobileMenuOpen && (
             <div className="mb-2 bg-[#FAF7F2] border-2 border-[#111827] rounded-[6px] shadow-[4px_4px_0px_#111827] p-3 max-h-[55vh] overflow-y-auto">
               <div className="flex items-center justify-between mb-2 pb-1.5 border-b border-slate-200">
@@ -166,7 +165,6 @@ export const ChaptersRail: React.FC = () => {
             </button>
           </div>
         </div>
-      )}
     </>
   );
 };

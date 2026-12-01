@@ -125,7 +125,7 @@ export const PainSpineSection: React.FC = () => {
             <p className="text-sm text-slate-200">
               <strong>Khoảng trống thị trường:</strong> Mạch rẻ 327k–420k thiếu hỗ trợ tại chỗ &amp;
               quy trình xưởng; mạch thông minh hãng lớn gần <strong>1 triệu</strong> nhưng vẫn phải
-              gửi bảo hành xa. Đó là nơi <strong>SmartBMS Core 48V–40A</strong> bước vào.
+              gửi bảo hành xa. Đó là nơi <strong>SmartBMS-AI</strong> bước vào.
             </p>
           </div>
           <span className="font-mono-tech text-[11px] font-bold text-[#F5B82E] shrink-0">

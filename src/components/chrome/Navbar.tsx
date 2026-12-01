@@ -1,16 +1,10 @@
 import React from 'react';
-import {
-  Cpu,
-  LayoutGrid,
-  Presentation,
-  QrCode,
-  Smartphone,
-} from 'lucide-react';
+import { Cpu, LayoutGrid, QrCode } from 'lucide-react';
 import { usePresentation } from '../../context/PresentationContext';
 import { siteConfig } from '../../config/site.config';
 
 export const Navbar: React.FC = () => {
-  const { mode, toggleMode, goToSceneById, setBmcOpen, setQrOpen } = usePresentation();
+  const { goToSceneById, setBmcOpen, setQrOpen } = usePresentation();
 
   return (
     <header className="sticky top-0 z-40 bg-[#FAF7F2]/95 backdrop-blur-md border-b-2 border-[#111827]">
@@ -25,11 +19,8 @@ export const Navbar: React.FC = () => {
             <Cpu className="w-5 h-5 text-[#2DD4BF]" />
           </span>
           <div className="leading-tight">
-            <div className="font-display font-extrabold text-base sm:text-lg tracking-tight text-[#111827] flex items-center gap-1.5 whitespace-nowrap">
-              <span>{siteConfig.projectName}</span>
-              <span className="font-mono-tech text-[10px] font-bold bg-[#F5B82E] text-[#111827] px-1.5 py-0.5 rounded-[3px] border border-[#111827]">
-                {siteConfig.productBadge}
-              </span>
+            <div className="font-display font-extrabold text-base sm:text-lg tracking-tight text-[#111827] whitespace-nowrap">
+              {siteConfig.projectName}
             </div>
             <div className="hidden sm:block font-mono-tech text-[10px] text-slate-600 uppercase tracking-wider whitespace-nowrap">
               22PFIEV2 · NHÓM 1 · DUT
@@ -37,7 +28,7 @@ export const Navbar: React.FC = () => {
           </div>
         </button>
 
-        {/* Center Quick Story Links (Desktop Explorer) */}
+        {/* Center Quick Story Links */}
         <nav className="hidden lg:flex items-center gap-0.5 text-[13px] font-semibold text-slate-700">
           {[
             { id: 'cs', label: 'CS' },
@@ -72,32 +63,6 @@ export const Navbar: React.FC = () => {
             <span>9 khối BMC</span>
             <kbd className="hidden xl:inline font-mono-tech text-[10px] px-1 bg-slate-100 border border-slate-300 rounded">
               B
-            </kbd>
-          </button>
-
-          <button
-            type="button"
-            onClick={toggleMode}
-            className={`hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-bold whitespace-nowrap rounded-[4px] border-2 border-[#111827] transition-colors cursor-pointer ${
-              mode === 'present'
-                ? 'bg-[#111827] text-[#F5B82E]'
-                : 'bg-white text-[#111827] hover:bg-slate-100'
-            }`}
-            title="Chuyển chế độ Máy chiếu / Khám phá (phím P)"
-          >
-            {mode === 'present' ? (
-              <>
-                <Smartphone className="w-3.5 h-3.5 shrink-0" />
-                <span>Tắt chiếu</span>
-              </>
-            ) : (
-              <>
-                <Presentation className="w-3.5 h-3.5 text-[#E85D3F] shrink-0" />
-                <span>Máy chiếu</span>
-              </>
-            )}
-            <kbd className="hidden xl:inline font-mono-tech text-[10px] px-1 bg-slate-200/20 border border-current/30 rounded">
-              P
             </kbd>
           </button>
 

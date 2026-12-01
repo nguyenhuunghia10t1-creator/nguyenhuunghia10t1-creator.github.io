@@ -24,17 +24,6 @@ html {
   color: var(--ink-primary);
 }
 
-/* Projector Stage Mode Typography Boost & Scene Framing */
-html[data-mode="present"] {
-  font-size: 17.5px;
-}
-
-@media (min-width: 1440px) {
-  html[data-mode="present"] {
-    font-size: 18.5px;
-  }
-}
-
 .font-display {
   font-family: var(--font-display);
 }
@@ -206,16 +195,6 @@ html[data-mode="present"] {
   .pitch-scene {
     padding-left: 3.5rem;
   }
-}
-
-/* Presenter Mode clean section spacing */
-html[data-mode="present"] .pitch-scene {
-  min-height: calc(100vh - 68px);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding-top: 2.5rem;
-  padding-bottom: 5.5rem;
 }
 
 /* Prevent accidental horizontal overflow on mobile */

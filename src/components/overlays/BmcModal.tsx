@@ -30,7 +30,7 @@ export const BmcModal: React.FC = () => {
                 <LayoutGrid className="w-5 h-5 text-[#F5B82E]" />
                 <div>
                   <h3 className="font-display font-extrabold text-base sm:text-lg text-white">
-                    Business Model Canvas · SmartBMS Core 48V–40A
+                    Business Model Canvas · SmartBMS-AI
                   </h3>
                   <p className="font-mono-tech text-[10px] text-slate-300">
                     BẤM VÀO BẤT KỲ KHỐI NÀO ĐỂ NHẢY THẲNG TỚI CHƯƠNG TƯƠNG ỨNG · PHÍM ESC ĐỂ ĐÓNG

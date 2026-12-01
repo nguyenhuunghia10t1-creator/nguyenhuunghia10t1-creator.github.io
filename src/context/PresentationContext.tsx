@@ -1,12 +1,7 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { siteConfig } from '../config/site.config';
 
-export type ViewMode = 'explore' | 'present';
-
 interface PresentationContextValue {
-  mode: ViewMode;
-  setMode: (m: ViewMode) => void;
-  toggleMode: () => void;
   activeScene: number;
   goToScene: (index: number) => void;
   goToSceneById: (id: string) => void;
@@ -21,16 +16,28 @@ interface PresentationContextValue {
 
 const PresentationContext = createContext<PresentationContextValue | null>(null);
 
-export const PresentationProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [mode, setModeState] = useState<ViewMode>(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      return params.get('mode') === 'present' ? 'present' : 'explore';
-    }
-    return 'explore';
-  });
+function detectCurrentSceneIndex(): number {
+  let current = 0;
+  let bestDist = Number.POSITIVE_INFINITY;
+  const anchorY = 88;
 
+  for (const scene of siteConfig.scenes) {
+    const el = document.getElementById(scene.id);
+    if (!el) continue;
+    const rect = el.getBoundingClientRect();
+    const dist = Math.abs(rect.top - anchorY);
+    if (dist < bestDist) {
+      bestDist = dist;
+      current = scene.index;
+    }
+  }
+  return current;
+}
+
+export const PresentationProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [activeScene, setActiveScene] = useState<number>(0);
+  const activeSceneRef = useRef<number>(0);
+  const scrollLockUntilRef = useRef<number>(0);
   const [bmcOpen, setBmcOpen] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
 
@@ -40,35 +47,20 @@ export const PresentationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       ? `${window.location.origin}${window.location.pathname}`
       : 'https://smartbms-ai.vn');
 
-  const setMode = useCallback((next: ViewMode) => {
-    setModeState(next);
-    if (typeof window !== 'undefined') {
-      document.documentElement.setAttribute('data-mode', next);
-      const url = new URL(window.location.href);
-      if (next === 'present') {
-        url.searchParams.set('mode', 'present');
-      } else {
-        url.searchParams.delete('mode');
-      }
-      window.history.replaceState({}, '', url.toString());
-    }
-  }, []);
-
-  const toggleMode = useCallback(() => {
-    setMode(mode === 'present' ? 'explore' : 'present');
-  }, [mode, setMode]);
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-mode', mode);
-  }, [mode]);
-
   const goToScene = useCallback((index: number) => {
     const clamped = Math.max(0, Math.min(siteConfig.scenes.length - 1, index));
     const target = siteConfig.scenes[clamped];
+    activeSceneRef.current = clamped;
     setActiveScene(clamped);
+    scrollLockUntilRef.current = Date.now() + 700;
+    if (clamped === 0) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     const el = document.getElementById(target.id);
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const targetTop = Math.max(0, Math.round(window.scrollY + el.getBoundingClientRect().top - 72));
+      window.scrollTo({ top: targetTop, behavior: 'smooth' });
     }
   }, []);
 
@@ -81,24 +73,32 @@ export const PresentationProvider: React.FC<{ children: React.ReactNode }> = ({ 
   );
 
   const nextScene = useCallback(() => {
-    goToScene(activeScene + 1);
-  }, [activeScene, goToScene]);
+    const base =
+      Date.now() < scrollLockUntilRef.current ? activeSceneRef.current : detectCurrentSceneIndex();
+    goToScene(base + 1);
+  }, [goToScene]);
 
   const prevScene = useCallback(() => {
-    goToScene(activeScene - 1);
-  }, [activeScene, goToScene]);
+    const base =
+      Date.now() < scrollLockUntilRef.current ? activeSceneRef.current : detectCurrentSceneIndex();
+    goToScene(base - 1);
+  }, [goToScene]);
 
   // Track active section smoothly while scrolling
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
+        if (Date.now() < scrollLockUntilRef.current) return;
         const visible = entries
           .filter((e) => e.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
         if (visible.length > 0) {
           const id = visible[0].target.id;
           const idx = siteConfig.scenes.findIndex((s) => s.id === id);
-          if (idx >= 0) setActiveScene(idx);
+          if (idx >= 0) {
+            activeSceneRef.current = idx;
+            setActiveScene(idx);
+          }
         }
       },
       { rootMargin: '-18% 0px -45% 0px', threshold: [0.1, 0.35, 0.6] }
@@ -112,14 +112,15 @@ export const PresentationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     return () => observer.disconnect();
   }, []);
 
-  // Global hotkeys for effortless classroom projector control
+  // Silent keyboard chapter navigation (ArrowUp/ArrowDown/ArrowLeft/ArrowRight/PageUp/PageDown) + modal shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
-      const inTextInput =
+      const inEditable =
         target &&
-        (target.tagName === 'TEXTAREA' ||
-          (target.tagName === 'INPUT' && (target as HTMLInputElement).type !== 'range') ||
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
           target.isContentEditable);
 
       if (e.key === 'Escape') {
@@ -128,41 +129,41 @@ export const PresentationProvider: React.FC<{ children: React.ReactNode }> = ({ 
         return;
       }
 
-      if (inTextInput || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (inEditable || e.ctrlKey || e.metaKey || e.altKey) return;
 
       const lower = e.key.toLowerCase();
-      if (lower === 'p') {
-        e.preventDefault();
-        toggleMode();
-      } else if (lower === 'b') {
+      if (lower === 'b') {
         e.preventDefault();
         setQrOpen(false);
         setBmcOpen((prev) => !prev);
-      } else if (lower === 'r') {
+        return;
+      }
+      if (lower === 'r') {
         e.preventDefault();
         setBmcOpen(false);
         setQrOpen((prev) => !prev);
-      } else if (mode === 'present' && !bmcOpen && !qrOpen) {
-        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
-          e.preventDefault();
-          nextScene();
-        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
-          e.preventDefault();
-          prevScene();
-        }
+        return;
+      }
+
+      const anyDialogOpen = bmcOpen || qrOpen || Boolean(document.querySelector('[role="dialog"]'));
+      if (anyDialogOpen) return;
+
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'PageDown') {
+        e.preventDefault();
+        nextScene();
+      } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        prevScene();
       }
     };
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [mode, bmcOpen, qrOpen, toggleMode, nextScene, prevScene]);
+  }, [bmcOpen, qrOpen, nextScene, prevScene]);
 
   return (
     <PresentationContext.Provider
       value={{
-        mode,
-        setMode,
-        toggleMode,
         activeScene,
         goToScene,
         goToSceneById,
