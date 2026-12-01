@@ -41,10 +41,10 @@ Thả file vào thư mục `public/media/` (giữ đúng tên file để tự đ
 
 ## 4. Đăng bản mới lên verdefsoft.me
 
-Sau khi lưu các file, mở terminal tại thư mục dự án trên nhánh `Nhom1-BMC` và chạy:
+Sau khi lưu các file, mở PowerShell tại thư mục dự án trên nhánh `Nhom1-BMC` và chạy:
 
-```sh
-npm run deploy
+```powershell
+npm.cmd run deploy
 ```
 
 Lệnh build web, commit các thay đổi trong dự án theo quy tắc `.gitignore`, đẩy mã nguồn lên nhánh `Nhom1-BMC` và bản web vào thư mục `Nhom1-BMC/` trên `main`. Lệnh đối chiếu các tệp qua HTTPS trước khi báo thành công. [Mở trang Nhóm 1](https://verdefsoft.me/Nhom1-BMC/)

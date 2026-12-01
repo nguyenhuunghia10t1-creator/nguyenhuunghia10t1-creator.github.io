@@ -58,7 +58,7 @@ async function verifySite(buildDir, buildTree, commit) {
     }
     await delay(8_000);
   }
-  throw new Error(`GitHub đã nhận commit ${commit}. Chưa xác nhận được trên tên miền: ${[...pending].join(', ')}. Chạy lại npm run deploy để kiểm tra.`);
+  throw new Error(`GitHub đã nhận commit ${commit}. Chưa xác nhận được trên tên miền: ${[...pending].join(', ')}. Chạy lại lệnh triển khai để kiểm tra.`);
 }
 
 async function deploy() {
@@ -83,7 +83,7 @@ async function deploy() {
     });
     if (git(['diff', '--name-only']) || git(['ls-files', '--others', '--exclude-standard']) ||
         git(['write-tree']) !== stagedTree || git(['branch', '--show-current']) !== branch) {
-      throw new Error('Mã nguồn đã thay đổi trong lúc build. Hãy chạy lại npm run deploy.');
+      throw new Error('Mã nguồn đã thay đổi trong lúc build. Hãy chạy lại lệnh triển khai.');
     }
     if (stagedTree !== git(['rev-parse', 'HEAD^{tree}'])) git(['commit', '-m', 'Update SmartBMS-AI pitch']);
     const source = git(['rev-parse', 'HEAD']);
