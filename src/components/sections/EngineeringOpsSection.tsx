@@ -12,12 +12,14 @@ import {
   Wrench,
 } from 'lucide-react';
 import { Eyebrow } from '../ui/Primitives';
+import { SystemArchitectureSlide } from './SystemArchitectureSlide';
 
 const SLIDES = [
-  { id: 0, badge: 'KA · 1/4', label: 'PBL5 → MVP thương mại', block: 'KEY ACTIVITIES · HOẠT ĐỘNG CHÍNH' },
-  { id: 1, badge: 'KA · 2/4', label: 'Sản xuất & QC nội bộ', block: 'KEY ACTIVITIES · HOẠT ĐỘNG CHÍNH' },
-  { id: 2, badge: 'KR · 3/4', label: 'Kỹ thuật & Đội ngũ', block: 'KEY RESOURCES · NGUỒN LỰC CHÍNH' },
-  { id: 3, badge: 'KR · 4/4', label: 'Nguồn vốn & CAPEX', block: 'KEY RESOURCES · NGUỒN LỰC CHÍNH' },
+  { id: 0, badge: 'KA · 1/5', label: 'PBL5 → MVP thương mại', block: 'KEY ACTIVITIES · HOẠT ĐỘNG CHÍNH' },
+  { id: 1, badge: 'KA · 2/5', label: 'Sơ đồ khối 2S1P', block: 'KEY ACTIVITIES · HOẠT ĐỘNG CHÍNH' },
+  { id: 2, badge: 'KA · 3/5', label: 'Sản xuất & QC nội bộ', block: 'KEY ACTIVITIES · HOẠT ĐỘNG CHÍNH' },
+  { id: 3, badge: 'KR · 4/5', label: 'Kỹ thuật & Đội ngũ', block: 'KEY RESOURCES · NGUỒN LỰC CHÍNH' },
+  { id: 4, badge: 'KR · 5/5', label: 'Nguồn vốn & CAPEX', block: 'KEY RESOURCES · NGUỒN LỰC CHÍNH' },
 ];
 
 const RD_ROADMAP = [
@@ -122,67 +124,66 @@ export const EngineeringOpsSection: React.FC = () => {
   const current = SLIDES[slide];
 
   return (
-    <section id="ka-kr" className="pitch-scene bg-[#FAF7F2] bg-tech-grid-light py-16 sm:py-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        {/* Top Header + Tactile 4-Slide Switcher */}
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="space-y-2">
+    <section id="ka-kr" className="pitch-scene bg-[#FAF7F2] bg-tech-grid-light py-8 sm:py-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3.5">
+        {/* Top Header + Tactile 5-Slide Switcher */}
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <Eyebrow
               text={`KHỐI 6–7 · KA & KR · NGUYỄN QUANG TRƯỜNG · ${current.block}`}
               accent="teal"
             />
-            <div className="flex flex-wrap items-center gap-2">
-              {SLIDES.map((s) => {
-                const active = slide === s.id;
-                return (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => setSlide(s.id)}
-                    className={`px-3 py-2 rounded-[6px] border-2 text-xs font-bold cursor-pointer transition-all inline-flex items-center gap-2 ${
-                      active
-                        ? 'bg-[#111827] text-white border-[#111827] shadow-[3px_3px_0px_#E85D3F] -translate-x-0.5 -translate-y-0.5'
-                        : 'bg-white text-[#111827] border-[#111827] hover:bg-[#E8F3EC]'
-                    }`}
-                  >
-                    <span
-                      className={`font-mono-tech text-[10px] font-extrabold px-1.5 py-0.5 rounded ${
-                        active ? 'bg-[#F5B82E] text-[#111827]' : 'bg-[#FAF7F2] text-[#0F766E] border border-slate-300'
-                      }`}
-                    >
-                      {s.badge}
-                    </span>
-                    <span>{s.label}</span>
-                  </button>
-                );
-              })}
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setSlide((s) => Math.max(0, s - 1))}
+                disabled={slide === 0}
+                className="tactile-btn-secondary px-2.5 py-1 disabled:opacity-35 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                aria-label="Slide trước"
+              >
+                <ChevronLeft className="w-4 h-4" />
+                <span>Trước</span>
+              </button>
+              <span className="font-mono-tech text-xs font-extrabold px-2.5 py-1 rounded-[5px] bg-[#111827] text-[#F5B82E] border-2 border-[#111827]">
+                {slide + 1} / {SLIDES.length}
+              </span>
+              <button
+                type="button"
+                onClick={() => setSlide((s) => Math.min(SLIDES.length - 1, s + 1))}
+                disabled={slide === SLIDES.length - 1}
+                className="tactile-btn-secondary px-2.5 py-1 disabled:opacity-35 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                aria-label="Slide tiếp"
+              >
+                <span>Tiếp</span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
             </div>
           </div>
-
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setSlide((s) => Math.max(0, s - 1))}
-              disabled={slide === 0}
-              className="tactile-btn-secondary px-3 py-1.5 disabled:opacity-35 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
-              aria-label="Slide trước"
-            >
-              <ChevronLeft className="w-4 h-4" />
-              <span>Trước</span>
-            </button>
-            <span className="font-mono-tech text-xs font-extrabold px-3 py-2 rounded-[5px] bg-[#111827] text-[#F5B82E] border-2 border-[#111827]">
-              {slide + 1} / 4
-            </span>
-            <button
-              type="button"
-              onClick={() => setSlide((s) => Math.min(SLIDES.length - 1, s + 1))}
-              disabled={slide === SLIDES.length - 1}
-              className="tactile-btn-secondary px-3 py-1.5 disabled:opacity-35 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
-              aria-label="Slide tiếp"
-            >
-              <span>Tiếp</span>
-              <ChevronRight className="w-4 h-4" />
-            </button>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {SLIDES.map((s) => {
+              const active = slide === s.id;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setSlide(s.id)}
+                  className={`px-2.5 py-1.5 rounded-[6px] border-2 text-[11.5px] font-bold cursor-pointer transition-transform inline-flex items-center gap-1.5 ${
+                    active
+                      ? 'bg-[#111827] text-white border-[#111827] shadow-[3px_3px_0px_#E85D3F] -translate-x-0.5 -translate-y-0.5'
+                      : 'bg-white text-[#111827] border-[#111827] hover:bg-[#E8F3EC]'
+                  }`}
+                >
+                  <span
+                    className={`font-mono-tech text-[10px] font-extrabold px-1.5 py-0.5 rounded ${
+                      active ? 'bg-[#F5B82E] text-[#111827]' : 'bg-[#FAF7F2] text-[#0F766E] border border-slate-300'
+                    }`}
+                  >
+                    {s.badge}
+                  </span>
+                  <span>{s.label}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -205,7 +206,7 @@ export const EngineeringOpsSection: React.FC = () => {
                 </div>
                 <span className="inline-flex items-center gap-1.5 font-mono-tech text-[11px] font-extrabold bg-[#E8F3EC] text-[#0F766E] border-2 border-[#111827] px-3 py-1 rounded-[4px]">
                   <Wrench className="w-3.5 h-3.5" />
-                  KEY ACTIVITIES · 1/4
+                  KEY ACTIVITIES · 1/5
                 </span>
               </div>
 
@@ -307,9 +308,14 @@ export const EngineeringOpsSection: React.FC = () => {
           )}
 
           {/* ============================================================== */}
-          {/* SLIDE 2/4: KA — Gia công theo lô, giữ QC trong nội bộ          */}
+          {/* SLIDE 2/5: KA — Sơ đồ khối nguyên lý hệ thống AI-BMS 2S1P      */}
           {/* ============================================================== */}
-          {slide === 1 && (
+          {slide === 1 && <SystemArchitectureSlide />}
+
+          {/* ============================================================== */}
+          {/* SLIDE 3/5: KA — Gia công theo lô, giữ QC trong nội bộ          */}
+          {/* ============================================================== */}
+          {slide === 2 && (
             <div className="p-6 sm:p-8 space-y-6">
               <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b-2 border-dashed border-slate-200">
                 <div>
@@ -323,7 +329,7 @@ export const EngineeringOpsSection: React.FC = () => {
                 </div>
                 <span className="inline-flex items-center gap-1.5 font-mono-tech text-[11px] font-extrabold bg-[#E8F3EC] text-[#0F766E] border-2 border-[#111827] px-3 py-1 rounded-[4px]">
                   <Factory className="w-3.5 h-3.5" />
-                  KEY ACTIVITIES · 2/4
+                  KEY ACTIVITIES · 3/5
                 </span>
               </div>
 
@@ -447,9 +453,9 @@ export const EngineeringOpsSection: React.FC = () => {
           )}
 
           {/* ============================================================== */}
-          {/* SLIDE 3/4: KR — Nguồn lực kỹ thuật và đội ngũ                   */}
+          {/* SLIDE 4/5: KR — Nguồn lực kỹ thuật và đội ngũ                   */}
           {/* ============================================================== */}
-          {slide === 2 && (
+          {slide === 3 && (
             <div className="p-6 sm:p-8 space-y-6">
               <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b-2 border-dashed border-slate-200">
                 <div>
@@ -463,7 +469,7 @@ export const EngineeringOpsSection: React.FC = () => {
                 </div>
                 <span className="inline-flex items-center gap-1.5 font-mono-tech text-[11px] font-extrabold bg-[#FEF3C7] text-[#B45309] border-2 border-[#111827] px-3 py-1 rounded-[4px]">
                   <Users className="w-3.5 h-3.5" />
-                  KEY RESOURCES · 3/4
+                  KEY RESOURCES · 4/5
                 </span>
               </div>
 
@@ -546,9 +552,9 @@ export const EngineeringOpsSection: React.FC = () => {
           )}
 
           {/* ============================================================== */}
-          {/* SLIDE 4/4: KR — Nguồn vốn cho từng cổng phát triển              */}
+          {/* SLIDE 5/5: KR — Nguồn vốn cho từng cổng phát triển              */}
           {/* ============================================================== */}
-          {slide === 3 && (
+          {slide === 4 && (
             <div className="p-6 sm:p-8 space-y-6">
               <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b-2 border-dashed border-slate-200">
                 <div>
@@ -562,7 +568,7 @@ export const EngineeringOpsSection: React.FC = () => {
                 </div>
                 <span className="inline-flex items-center gap-1.5 font-mono-tech text-[11px] font-extrabold bg-[#FEF3C7] text-[#B45309] border-2 border-[#111827] px-3 py-1 rounded-[4px]">
                   <Coins className="w-3.5 h-3.5" />
-                  KEY RESOURCES · 4/4
+                  KEY RESOURCES · 5/5
                 </span>
               </div>
 
