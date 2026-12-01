@@ -58,8 +58,8 @@ export const QrSplashModal: React.FC = () => {
               {siteConfig.projectName} · {siteConfig.classGroup}
             </h3>
             <p className="text-xs sm:text-sm text-slate-600 mb-6">
-              Tự do khám phá 9 khối BMC, chạm nguyên mẫu PBL5, thử máy tính hòa vốn &amp; tra cứu
-              16 câu phản biện + sổ minh chứng.
+              Tự do khám phá 9 khối Business Model Canvas, xem ảnh mạch BMS 2S1P thực tế &amp; thử
+              mô phỏng tài chính trực tiếp trên điện thoại.
             </p>
 
             <div className="inline-block bg-white p-5 rounded-[8px] border-2 border-[#111827] shadow-[5px_5px_0px_#0D9488] mb-5">

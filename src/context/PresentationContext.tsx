@@ -2,7 +2,6 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import { siteConfig } from '../config/site.config';
 
 export type ViewMode = 'explore' | 'present';
-export type VaultTab = 'qa' | 'ledger' | 'audit';
 
 interface PresentationContextValue {
   mode: ViewMode;
@@ -13,13 +12,6 @@ interface PresentationContextValue {
   goToSceneById: (id: string) => void;
   nextScene: () => void;
   prevScene: () => void;
-  vaultOpen: boolean;
-  vaultTab: VaultTab;
-  vaultQuery: string;
-  setVaultTab: (tab: VaultTab) => void;
-  setVaultQuery: (q: string) => void;
-  openVault: (opts?: { tab?: VaultTab; query?: string }) => void;
-  closeVault: () => void;
   bmcOpen: boolean;
   setBmcOpen: (v: boolean) => void;
   qrOpen: boolean;
@@ -39,9 +31,6 @@ export const PresentationProvider: React.FC<{ children: React.ReactNode }> = ({ 
   });
 
   const [activeScene, setActiveScene] = useState<number>(0);
-  const [vaultOpen, setVaultOpen] = useState(false);
-  const [vaultTab, setVaultTab] = useState<VaultTab>('qa');
-  const [vaultQuery, setVaultQuery] = useState('');
   const [bmcOpen, setBmcOpen] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
 
@@ -99,16 +88,6 @@ export const PresentationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     goToScene(activeScene - 1);
   }, [activeScene, goToScene]);
 
-  const openVault = useCallback((opts?: { tab?: VaultTab; query?: string }) => {
-    if (opts?.tab) setVaultTab(opts.tab);
-    if (opts?.query !== undefined) setVaultQuery(opts.query);
-    setBmcOpen(false);
-    setQrOpen(false);
-    setVaultOpen(true);
-  }, []);
-
-  const closeVault = useCallback(() => setVaultOpen(false), []);
-
   // Track active section smoothly while scrolling
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -143,14 +122,7 @@ export const PresentationProvider: React.FC<{ children: React.ReactNode }> = ({ 
           (target.tagName === 'INPUT' && (target as HTMLInputElement).type !== 'range') ||
           target.isContentEditable);
 
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        openVault();
-        return;
-      }
-
       if (e.key === 'Escape') {
-        setVaultOpen(false);
         setBmcOpen(false);
         setQrOpen(false);
         return;
@@ -162,21 +134,15 @@ export const PresentationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       if (lower === 'p') {
         e.preventDefault();
         toggleMode();
-      } else if (lower === 'q') {
-        e.preventDefault();
-        if (vaultOpen) closeVault();
-        else openVault();
       } else if (lower === 'b') {
         e.preventDefault();
-        setVaultOpen(false);
         setQrOpen(false);
         setBmcOpen((prev) => !prev);
       } else if (lower === 'r') {
         e.preventDefault();
-        setVaultOpen(false);
         setBmcOpen(false);
         setQrOpen((prev) => !prev);
-      } else if (mode === 'present' && !vaultOpen && !bmcOpen && !qrOpen) {
+      } else if (mode === 'present' && !bmcOpen && !qrOpen) {
         if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
           e.preventDefault();
           nextScene();
@@ -189,7 +155,7 @@ export const PresentationProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [mode, vaultOpen, bmcOpen, qrOpen, toggleMode, openVault, closeVault, nextScene, prevScene]);
+  }, [mode, bmcOpen, qrOpen, toggleMode, nextScene, prevScene]);
 
   return (
     <PresentationContext.Provider
@@ -202,13 +168,6 @@ export const PresentationProvider: React.FC<{ children: React.ReactNode }> = ({ 
         goToSceneById,
         nextScene,
         prevScene,
-        vaultOpen,
-        vaultTab,
-        vaultQuery,
-        setVaultTab,
-        setVaultQuery,
-        openVault,
-        closeVault,
         bmcOpen,
         setBmcOpen,
         qrOpen,

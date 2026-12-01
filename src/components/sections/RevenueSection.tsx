@@ -41,7 +41,7 @@ export const RevenueSection: React.FC = () => {
             </h2>
           </div>
           <div className="font-mono-tech text-xs font-bold bg-[#0D9488] text-white px-3 py-1.5 rounded-[4px]">
-            TỔNG 3 NĂM ĐẦU: 1.020 TRIỆU [EST]
+            TỔNG 3 NĂM ĐẦU: 1.020 TRIỆU
           </div>
         </div>
 

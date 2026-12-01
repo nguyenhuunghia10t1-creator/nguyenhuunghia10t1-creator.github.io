@@ -6,13 +6,12 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   QrCode,
-  ShieldCheck,
 } from 'lucide-react';
 import { siteConfig } from '../../config/site.config';
 import { usePresentation } from '../../context/PresentationContext';
 
 export const ChaptersRail: React.FC = () => {
-  const { activeScene, goToScene, mode, openVault, setBmcOpen, setQrOpen } = usePresentation();
+  const { activeScene, goToScene, mode, setBmcOpen, setQrOpen } = usePresentation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [desktopExpanded, setDesktopExpanded] = useState(false);
 
@@ -150,21 +149,11 @@ export const ChaptersRail: React.FC = () => {
             <button
               type="button"
               onClick={() => setBmcOpen(true)}
-              className="px-2.5 py-2 rounded bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center gap-1"
+              className="px-2.5 py-2 rounded bg-[#0D9488] text-white text-xs font-bold flex items-center gap-1"
               title="9 khối BMC"
             >
-              <LayoutGrid className="w-4 h-4 text-[#2DD4BF]" />
+              <LayoutGrid className="w-4 h-4" />
               <span className="text-[11px]">BMC</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => openVault()}
-              className="px-2.5 py-2 rounded bg-[#0D9488] text-white text-xs font-bold flex items-center gap-1"
-              title="Kho phản biện"
-            >
-              <ShieldCheck className="w-4 h-4" />
-              <span className="text-[11px]">Q&A</span>
             </button>
 
             <button

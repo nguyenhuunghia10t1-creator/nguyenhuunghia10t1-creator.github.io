@@ -4,7 +4,6 @@ import {
   ChevronRight,
   LayoutGrid,
   QrCode,
-  ShieldCheck,
   Timer,
   X,
 } from 'lucide-react';
@@ -18,7 +17,6 @@ export const PresenterHUD: React.FC = () => {
     activeScene,
     nextScene,
     prevScene,
-    openVault,
     setBmcOpen,
     setQrOpen,
   } = usePresentation();
@@ -116,18 +114,10 @@ export const PresenterHUD: React.FC = () => {
           <button
             type="button"
             onClick={() => setBmcOpen(true)}
-            className="p-1.5 rounded bg-white/10 hover:bg-white/20 text-slate-200 cursor-pointer"
+            className="p-1.5 rounded bg-[#0D9488] hover:bg-[#0F766E] text-white cursor-pointer"
             title="9 khối BMC (B)"
           >
             <LayoutGrid className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => openVault()}
-            className="p-1.5 rounded bg-[#0D9488] hover:bg-[#0F766E] text-white cursor-pointer"
-            title="Kho Phản biện (Q)"
-          >
-            <ShieldCheck className="w-4 h-4" />
           </button>
           <button
             type="button"

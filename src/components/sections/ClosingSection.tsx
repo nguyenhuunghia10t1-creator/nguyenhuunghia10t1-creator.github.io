@@ -1,44 +1,36 @@
 import React from 'react';
-import { ArrowUp, LayoutGrid, QrCode, ShieldCheck } from 'lucide-react';
+import { ArrowUp, LayoutGrid, QrCode } from 'lucide-react';
 import { siteConfig } from '../../config/site.config';
 import { usePresentation } from '../../context/PresentationContext';
 import { Eyebrow } from '../ui/Primitives';
 
 export const ClosingSection: React.FC = () => {
-  const { openVault, setBmcOpen, setQrOpen, goToSceneById } = usePresentation();
+  const { setBmcOpen, setQrOpen, goToSceneById } = usePresentation();
 
   return (
     <footer id="closing" className="pitch-scene bg-[#111827] text-white pt-16 pb-28 sm:pb-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        {/* Top CTA & Defense Readiness */}
+        {/* Top CTA */}
         <div className="flex flex-wrap items-end justify-between gap-6 border-b border-slate-800 pb-8">
           <div className="max-w-2xl space-y-2">
-            <Eyebrow text="KẾT MÀN · ĐỘI NGŨ 22PFIEV2 · SẴN SÀNG PHẢN BIỆN" dark accent="teal" />
+            <Eyebrow text="KẾT MÀN · ĐỘI NGŨ NHÓM 1 · 22PFIEV2" dark accent="teal" />
             <h2 className="font-display font-extrabold text-3xl sm:text-5xl text-white leading-tight">
               Cảm ơn Cô và các bạn đã lắng nghe.
             </h2>
             <p className="text-sm sm:text-base text-slate-300">
-              Mời Cô đặt câu hỏi phản biện — nhóm đã chuẩn bị sẵn <strong>16 thẻ Q&amp;A</strong>,{' '}
-              <strong>sổ minh chứng E01–E10</strong> và <strong>nhật ký hợp nhất số liệu</strong>.
+              Dự án <strong>SmartBMS-AI</strong> — Mạch BMS thông minh tích hợp AI cho xưởng đóng
+              pin xe điện. Mời Cô và các bạn cùng trao đổi thêm.
             </p>
           </div>
 
           <div className="flex flex-wrap gap-2.5">
             <button
               type="button"
-              onClick={() => openVault({ tab: 'qa' })}
+              onClick={() => setBmcOpen(true)}
               className="tactile-btn-primary px-5 py-3 text-sm inline-flex items-center gap-2 cursor-pointer"
             >
-              <ShieldCheck className="w-4 h-4" />
-              <span>Mở Kho Phản biện (Q)</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setBmcOpen(true)}
-              className="px-4 py-3 rounded-[5px] border-2 border-slate-600 bg-slate-800 hover:bg-slate-700 text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
-            >
-              <LayoutGrid className="w-4 h-4 text-[#F5B82E]" />
-              <span>9 khối BMC (B)</span>
+              <LayoutGrid className="w-4 h-4" />
+              <span>Xem 9 khối BMC (B)</span>
             </button>
             <button
               type="button"

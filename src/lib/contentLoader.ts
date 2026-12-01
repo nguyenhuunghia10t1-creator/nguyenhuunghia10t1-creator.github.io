@@ -1,6 +1,4 @@
 import { marked } from 'marked';
-import qaRaw from '../../content/evidence/qa-bank.json';
-import ledgerRaw from '../../content/evidence/ledger.json';
 
 export interface KpiItem {
   label: string;
@@ -26,37 +24,6 @@ export interface BmcBlockData {
   sourceFile: string;
 }
 
-export interface QaItem {
-  id: string;
-  block: string;
-  tags: string[];
-  question: string;
-  shortAnswer: string;
-  evidence: string[];
-  guardrail: string;
-}
-
-export interface EvidenceBadgeDef {
-  code: string;
-  label: string;
-  color: string;
-  desc: string;
-}
-
-export interface ContradictionItem {
-  old: string;
-  issue: string;
-  fix: string;
-}
-
-export interface LedgerEntry {
-  id: string;
-  category: string;
-  summary: string;
-  implication: string;
-}
-
-// Browser-native lightweight YAML frontmatter parser tailored for content/bmc/*.md
 function parseFrontmatter(raw: string): { meta: Record<string, unknown>; body: string } {
   const normalized = raw.replace(/\r\n/g, '\n');
   const match = normalized.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
@@ -81,14 +48,12 @@ function parseFrontmatter(raw: string): { meta: Record<string, unknown>; body: s
   for (const rawLine of lines) {
     if (!rawLine.trim() || rawLine.trim().startsWith('#')) continue;
 
-    // Nested property inside an array of objects (e.g. "    value: ...")
     const nestedProp = rawLine.match(/^\s{4,}([a-zA-Z0-9_]+):\s*(.*)$/);
     if (nestedProp && currentArrayKey && currentObjectItem) {
       currentObjectItem[nestedProp[1]] = stripQuotes(nestedProp[2]);
       continue;
     }
 
-    // Start of object item inside array (e.g. "  - label: ...")
     const arrayObjStart = rawLine.match(/^\s{2,}-\s+([a-zA-Z0-9_]+):\s*(.*)$/);
     if (arrayObjStart && currentArrayKey) {
       const arr = (meta[currentArrayKey] as unknown[]) ?? [];
@@ -98,7 +63,6 @@ function parseFrontmatter(raw: string): { meta: Record<string, unknown>; body: s
       continue;
     }
 
-    // Simple string item inside array (e.g. '  - "Some text"')
     const arrayStrItem = rawLine.match(/^\s{2,}-\s+(.*)$/);
     if (arrayStrItem && currentArrayKey) {
       currentObjectItem = null;
@@ -108,7 +72,6 @@ function parseFrontmatter(raw: string): { meta: Record<string, unknown>; body: s
       continue;
     }
 
-    // Top-level key: value or key: (array start)
     const topKey = rawLine.match(/^([a-zA-Z0-9_]+):\s*(.*)$/);
     if (topKey) {
       const key = topKey[1];
@@ -168,8 +131,3 @@ export function getBmcBlock(id: string): BmcBlockData {
   }
   return found;
 }
-
-export const qaBank: QaItem[] = qaRaw as QaItem[];
-export const evidenceBadges: EvidenceBadgeDef[] = ledgerRaw.badges as EvidenceBadgeDef[];
-export const contradictionLog: ContradictionItem[] = ledgerRaw.contradictions as ContradictionItem[];
-export const evidenceLedger: LedgerEntry[] = ledgerRaw.ledger as LedgerEntry[];

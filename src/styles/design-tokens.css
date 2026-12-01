@@ -197,9 +197,15 @@ html[data-mode="present"] {
   font-size: 0.9rem;
 }
 
-/* Clean scroll offset beneath sticky navbar */
+/* Clean scroll offset beneath sticky navbar + full-bleed 2xl safe gutter for compact ChaptersRail */
 .pitch-scene {
   scroll-margin-top: 72px;
+}
+
+@media (min-width: 1536px) {
+  .pitch-scene {
+    padding-left: 3.5rem;
+  }
 }
 
 /* Presenter Mode clean section spacing */

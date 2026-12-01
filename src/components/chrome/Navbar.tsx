@@ -4,15 +4,13 @@ import {
   LayoutGrid,
   Presentation,
   QrCode,
-  ShieldCheck,
   Smartphone,
 } from 'lucide-react';
 import { usePresentation } from '../../context/PresentationContext';
 import { siteConfig } from '../../config/site.config';
 
 export const Navbar: React.FC = () => {
-  const { mode, toggleMode, goToSceneById, openVault, setBmcOpen, setQrOpen } =
-    usePresentation();
+  const { mode, toggleMode, goToSceneById, setBmcOpen, setQrOpen } = usePresentation();
 
   return (
     <header className="sticky top-0 z-40 bg-[#FAF7F2]/95 backdrop-blur-md border-b-2 border-[#111827]">
@@ -74,19 +72,6 @@ export const Navbar: React.FC = () => {
             <span>9 khối BMC</span>
             <kbd className="hidden xl:inline font-mono-tech text-[10px] px-1 bg-slate-100 border border-slate-300 rounded">
               B
-            </kbd>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => openVault()}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-bold whitespace-nowrap rounded-[4px] border-2 border-[#111827] bg-white hover:bg-[#CCFBF1] transition-colors cursor-pointer"
-            title="Mở Kho Minh chứng & Phản biện (phím Q hoặc Ctrl+K)"
-          >
-            <ShieldCheck className="w-3.5 h-3.5 text-[#0D9488] shrink-0" />
-            <span className="hidden sm:inline">Phản biện</span>
-            <kbd className="hidden xl:inline font-mono-tech text-[10px] px-1 bg-slate-100 border border-slate-300 rounded">
-              Q
             </kbd>
           </button>
 

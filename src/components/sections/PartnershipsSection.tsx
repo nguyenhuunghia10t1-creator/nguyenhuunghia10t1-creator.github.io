@@ -62,7 +62,7 @@ export const PartnershipsSection: React.FC = () => {
 
           <div className="inline-flex items-center gap-2 font-mono-tech text-xs font-bold bg-[#111827] text-[#F5B82E] px-3 py-1.5 rounded-[4px]">
             <Handshake className="w-4 h-4 text-[#2DD4BF]" />
-            <span>KHÔNG LẬP LIÊN DOANH (JV) Y1–Y4 · 0/6 MOU</span>
+            <span>FABLESS-LITE · 6 NHÓM ĐỐI TÁC CHIẾN LƯỢC</span>
           </div>
         </div>
 
