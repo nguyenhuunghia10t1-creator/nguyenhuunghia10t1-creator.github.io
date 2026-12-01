@@ -42,7 +42,7 @@ export const ChaptersRail: React.FC = () => {
                 </span>
                 <span
                   className={`text-[11px] font-bold whitespace-nowrap transition-all ${
-                    isActive ? 'max-w-[110px] opacity-100 pr-1' : 'max-w-[85px] opacity-80'
+                    isActive ? 'max-w-[130px] opacity-100 pr-1' : 'max-w-[115px] opacity-80'
                   }`}
                 >
                   {scene.shortLabel}

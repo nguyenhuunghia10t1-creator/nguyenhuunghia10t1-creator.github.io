@@ -105,7 +105,7 @@ export const CustomerSegmentsSection: React.FC = () => {
         {/* Header */}
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-3xl">
-            <Eyebrow text="01 · CS · NGUYỄN HỮU NGHĨA · PHÂN KHÚC & QUY MÔ" accent="coral" />
+            <Eyebrow text="KHỐI 1 · CS · TRỊNH QUANG KHẢI · PHÂN KHÚC & QUY MÔ" accent="coral" />
             <h2 className="font-display font-extrabold text-2xl sm:text-4xl text-[#111827] leading-tight">
               Đánh ngách B2B: Xưởng đóng pin tầm trung–cao tại Đà Nẵng lõi
             </h2>

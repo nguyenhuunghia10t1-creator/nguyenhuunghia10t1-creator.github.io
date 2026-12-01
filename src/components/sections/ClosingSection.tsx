@@ -13,7 +13,7 @@ export const ClosingSection: React.FC = () => {
         {/* Top CTA & Defense Readiness */}
         <div className="flex flex-wrap items-end justify-between gap-6 border-b border-slate-800 pb-8">
           <div className="max-w-2xl space-y-2">
-            <Eyebrow text="10 · ĐỘI NGŨ 22PFIEV2 · SẴN SÀNG PHẢN BIỆN" dark accent="teal" />
+            <Eyebrow text="KẾT MÀN · ĐỘI NGŨ 22PFIEV2 · SẴN SÀNG PHẢN BIỆN" dark accent="teal" />
             <h2 className="font-display font-extrabold text-3xl sm:text-5xl text-white leading-tight">
               Cảm ơn Cô và các bạn đã lắng nghe.
             </h2>

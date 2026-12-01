@@ -39,17 +39,17 @@ Thả file vào thư mục `public/media/` (giữ đúng tên file để tự đ
 
 ---
 
-## 4. Triển khai lên Tên miền riêng (Bàn giao cho Codex / Cloudflare Pages / Vercel)
-1. *(Tùy chọn)* Nếu muốn khóa cứng mã QR trỏ về tên miền riêng ngay cả khi chạy thử cục bộ, mở `src/config/site.config.ts` và điền:
-   ```ts
-   publicUrl: 'https://smartbms-ai.vn', // để rỗng "" sẽ tự lấy đúng domain đang mở trên trình duyệt
-   ```
-2. Kiểm tra build tĩnh:
-   ```bash
-   npm run build
-   ```
-3. Thư mục `dist/` là **100% tĩnh (HTML/CSS/JS/Media)** — Codex có thể deploy thẳng lên Cloudflare Pages, Vercel, Netlify hoặc GitHub Pages với tên miền riêng trong 1 phút.
-4. **Dự phòng mất Wi-Fi trên lớp:** Chạy `npm run preview` trên laptop thuyết trình và mở `http://localhost:4173/?mode=present`.
+## 4. Đăng bản mới lên verdefsoft.me
+
+Sau khi lưu các file, mở terminal tại thư mục dự án trên nhánh `Nhom1-BMC` và chạy:
+
+```sh
+npm run deploy
+```
+
+Lệnh build web, commit các thay đổi trong dự án theo quy tắc `.gitignore`, đẩy mã nguồn lên nhánh `Nhom1-BMC` và bản web vào thư mục `Nhom1-BMC/` trên `main`. Lệnh đối chiếu các tệp qua HTTPS trước khi báo thành công. [Mở trang Nhóm 1](https://verdefsoft.me/Nhom1-BMC/)
+
+Để trình chiếu cục bộ, chạy `npm run build`, sau đó `npm run preview` và mở `http://localhost:4173/?mode=present`. Nếu muốn QR trên bản cục bộ dẫn về trang công khai, đặt `publicUrl` trong `src/config/site.config.ts` thành `https://verdefsoft.me/Nhom1-BMC/`.
 
 ---
 

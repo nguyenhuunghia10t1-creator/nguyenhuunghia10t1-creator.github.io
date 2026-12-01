@@ -42,12 +42,14 @@ export const Navbar: React.FC = () => {
         {/* Center Quick Story Links (Desktop Explorer) */}
         <nav className="hidden lg:flex items-center gap-0.5 text-[13px] font-semibold text-slate-700">
           {[
-            { id: 'cs', label: 'Thị trường' },
-            { id: 'vp', label: 'Sản phẩm' },
-            { id: 'gtm', label: 'Kênh & CR' },
-            { id: 'revenue', label: 'Doanh thu' },
-            { id: 'ops', label: 'Vận hành' },
-            { id: 'cost', label: 'Chi phí' },
+            { id: 'cs', label: 'CS' },
+            { id: 'vp', label: 'VP' },
+            { id: 'ch', label: 'CH' },
+            { id: 'cr', label: 'CR' },
+            { id: 'revenue', label: 'R$' },
+            { id: 'ka-kr', label: 'KA·KR' },
+            { id: 'kp', label: 'KP' },
+            { id: 'cost', label: 'C$' },
           ].map((item) => (
             <button
               key={item.id}

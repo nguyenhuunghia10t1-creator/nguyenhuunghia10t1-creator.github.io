@@ -46,7 +46,7 @@ export const FinancePaybackSection: React.FC = () => {
         {/* Header */}
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-3xl">
-            <Eyebrow text="07 · C$ · ĐOÀN ANH KHOA (SPEAKER #7) · CHI PHÍ, HÒA VỐN & VỐN MỒI" dark accent="coral" />
+            <Eyebrow text="KHỐI 9 · C$ · ĐOÀN ANH KHOA · CHI PHÍ, HÒA VỐN & VỐN MỒI" dark accent="coral" />
             <h2 className="font-display font-extrabold text-2xl sm:text-4xl text-white leading-tight">
               Kinh tế đơn vị tinh gọn, Định phí nhảy bậc &amp; Vốn mồi 96,25 triệu
             </h2>

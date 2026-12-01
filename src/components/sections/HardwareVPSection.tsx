@@ -32,7 +32,7 @@ const VP_PILLARS = [
     title: 'Hỗ trợ kỹ thuật & đổi sửa tại Đà Nẵng',
     badge: 'EST',
     summary:
-      'Phản hồi Zalo <2 giờ, đổi mới 1-đổi-1 trong 7 ngày (SLA 24–48h), sửa miễn phí 3 tháng nhờ vỏ gioăng tháo lắp và miễn phí Event Log trọn đời.',
+      'Phản hồi Zalo <2 giờ (giờ LV), đổi mới 1-đổi-1 trong 7 ngày (SLA 24–48h), sửa miễn phí từ ngày 8 đến hết tháng 3 nhờ lớp phủ Conformal Coating + gioăng tháo sửa và Event Log không phí thuê bao (0 đ SaaS, lưu Cloud 24T).',
     metric: 'So sánh trực tiếp thời gian quay vòng thực tế với mạch nhập tiểu ngạch.',
   },
 ];
@@ -136,7 +136,7 @@ export const HardwareVPSection: React.FC = () => {
         {/* Header */}
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-3xl">
-            <Eyebrow text="02 · VP · LÊ THANH LÂM · GIẢI PHÁP GIÁ TRỊ & PHẦN CỨNG" accent="teal" />
+            <Eyebrow text="KHỐI 2 · VP · LÊ THANH LÂM · GIẢI PHÁP GIÁ TRỊ & PHẦN CỨNG" accent="teal" />
             <h2 className="font-display font-extrabold text-2xl sm:text-4xl text-[#111827] leading-tight">
               SmartBMS Core 48V–40A: Phần cứng độc lập, App tiếng Việt, Hỗ trợ tại chỗ
             </h2>

@@ -85,7 +85,7 @@
     "block": "CR",
     "tags": ["bảo hành", "7 ngày", "3 tháng", "12 tháng", "35k", "IP65", "gioăng", "DALY Smart"],
     "question": "Tại sao chỉ bảo hành 7 ngày 1-đổi-1 + 3 tháng sửa miễn phí (ngắn hơn DALY Smart 12 tháng), và quỹ 35k/bộ có đủ không?",
-    "shortAnswer": "Lỗi phần cứng/lắp ráp mạch công suất bộc lộ tập trung ngay giai đoạn chạy rà ban đầu. Kỷ luật tài chính startup giới hạn quỹ dự phòng ở 35k/bộ (4,12% giá bán), đủ chi trả tới 6,14% đổi mới toàn phần hoặc 20–25% sửa chữa cấp linh kiện. Nhờ thiết kế phủ Conformal Coating + gioăng silicon tháo lắp được (không đổ keo epoxy chết), nhóm sửa được linh kiện lẻ tại Đà Nẵng trong 2–3 ngày thay vì vứt nguyên bo. Hết 3 tháng, xưởng vẫn dùng Event Log miễn phí trọn đời và sửa giá linh kiện ưu đãi; nếu lô đầu 50 bộ có ≥2 bo lỗi là dừng ngay để rà thiết kế.",
+    "shortAnswer": "Lỗi phần cứng/lắp ráp mạch công suất bộc lộ tập trung ngay giai đoạn chạy rà ban đầu. Kỷ luật tài chính startup giới hạn quỹ dự phòng ở 35k/bộ (4,12% giá bán): ở mức căng 4% DOA + 8% sửa linh kiện = 33,4k/bộ, chỉ còn dư 1,6k/bộ nên CẤM nới bảo hành miễn phí 12 tháng. Nhờ phủ Conformal Coating + gioăng tháo sửa được (~150k/ca), nhóm sửa miễn phí tại Đà Nẵng từ ngày 8 đến hết tháng 3 trong 2–3 ngày LV thay vì vứt bo. Sau tháng 3, xưởng vẫn đọc Event Log offline qua BLE + lưu Cloud 24 tháng (0 đ SaaS) và sửa tính phí linh kiện ưu đãi (~80–180k/ca); phân định tranh chấp 3 bước bám Điều 11 Luật GDĐT 20/2023/QH15.",
     "evidence": ["[EST] Quỹ bảo hành 35k/bộ (4,12%)", "[EST] Thiết kế gioăng tháo lắp & SLA 24–48h"],
     "guardrail": "Thống nhất dùng chuẩn 7 ngày 1-đổi-1 + 3 tháng sửa miễn phí (loại bỏ chi tiết nhầm '12 tháng' ở bản nháp C$) và không khẳng định 'đã đạt IP65'."
   },
@@ -103,7 +103,7 @@
     "block": "KP",
     "tags": ["hợp quy", "BLE", "QCVN", "TT 29/2025", "QCVN 54", "QCVN 31", "pháp lý", "Class 9"],
     "question": "ESP32-S3 phát sóng Bluetooth có phải chứng nhận hợp quy tốn hàng chục triệu không? Còn QCVN pin mới thì sao?",
-    "shortAnswer": "Nhóm đã rà soát văn bản pháp lý 2025–2026: (1) Theo Thông tư 29/2025/TT-BKHCN (hiệu lực 31/12/2025) và QCVN 54:2020/BTTTT, thiết bị 2,4 GHz có EIRP < 60 mW (~17,78 dBm) được MIỄN chứng nhận hợp quy — nhóm khóa cứng công suất phát BLE của ESP32-S3 ở mức ≤ +9 dBm (~13–16 mW EIRP ≪ 60 mW) và tắt hoàn toàn Wi-Fi trong firmware thương mại; (2) Với QCVN 31:2026/BXD (hiệu lực 09/10/2026), SmartBMS bán mạch rời (không bán pack nguyên khối) nhưng lấy ngưỡng của QCVN 31 làm chuẩn thử nghiệm để giúp xưởng CS1 tăng lợi thế tuân thủ; (3) Chỉ gửi mạch trần (~185g, không cell pin) nên miễn quy định hàng nguy hiểm Class 9 / UN 38.3.",
+    "shortAnswer": "Nhóm đã rà soát văn bản pháp lý 2025–2026: (1) Theo Thông tư 29/2025/TT-BKHCN (hiệu lực 31/12/2025) và QCVN 54:2020/BTTTT, thiết bị 2,4 GHz có EIRP < 60 mW (~17,78 dBm) được MIỄN chứng nhận hợp quy — nhóm khóa cứng công suất phát BLE của ESP32-S3 ở mức ≤ +9 dBm (~13–16 mW EIRP ≪ 60 mW) và tắt hoàn toàn Wi-Fi trong firmware thương mại; (2) Với QCVN 31:2026/BXD (hiệu lực 09/10/2026), SmartBMS bán mạch rời (không bán pack nguyên khối) nhưng lấy ngưỡng của QCVN 31 làm chuẩn thử nghiệm để giúp xưởng CS1 tăng lợi thế tuân thủ; (3) Chỉ gửi hộp mạch rời (~185g, thân mạch ~135g, không kèm cell) nên miễn quy định hàng nguy hiểm Class 9 / UN 38.3.",
     "evidence": ["[E1] TT 29/2025/TT-BKHCN & QCVN 54:2020/BTTTT", "[E1] TT 13/2026/TT-BXD & QCVN 31:2026/BXD"],
     "guardrail": "Cần lưu hồ sơ đo kiểm công suất phát thực tế tại QUATEST 2 để chứng minh EIRP < 60 mW nếu cơ quan quản lý kiểm tra."
   },

@@ -39,7 +39,7 @@ export const ValidationSafetySection: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Header */}
         <div className="max-w-3xl">
-          <Eyebrow text="08 · MINH BẠCH BẰNG CHỨNG · CỔNG STAGE-GATE & PHƯƠNG ÁN PIVOT" accent="teal" />
+          <Eyebrow text="KIỂM CHỨNG · MINH BẠCH BẰNG CHỨNG, CỔNG STAGE-GATE & PIVOT" accent="teal" />
           <h2 className="font-display font-extrabold text-2xl sm:text-4xl text-[#111827] leading-tight">
             Không giải ngân mù: Tách rạch ròi kết quả Lab &amp; Cổng thực chứng
           </h2>

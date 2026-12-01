@@ -4,10 +4,10 @@ code: R$
 title: "05 · R$ — Revenue Streams"
 speaker: "Phạm Trà Đình Bảo"
 mssv: "123220087"
-nextSpeaker: "Trịnh Quang Khải (KR/KP) & Nguyễn Quang Trường (KA)"
+nextSpeaker: "Nguyễn Quang Trường (KA & KR)"
 headline: "100% Bán đứt B2B 850k/bộ — Doanh thu 4 năm tăng 204 → 561 triệu"
 tagline: "Phù hợp cách hạch toán một lần của xưởng pin Việt Nam; thanh toán 50% cọc – 50% nghiệm thu giúp kiểm soát dòng tiền chặt."
-bmcSummary: "100% Asset Sale Năm 1: sỉ B2B 850k/bộ (MOQ 5–10, chưa VAT), lô thử 990k khấu trừ vào đơn sỉ đầu; 50% cọc / 50% COD; Y1 240 bộ (204 tr) → Y4 660 bộ (561 tr)."
+bmcSummary: "100% Asset Sale Năm 1: sỉ B2B 850k/bộ (MOQ 5–10, chưa VAT), lô thử 990k khấu trừ vào đơn sỉ đầu; 50% cọc PO / 50% khi bàn giao; Y1 240 bộ (204 tr) → Y4 660 bộ (561 tr)."
 kpis:
   - label: "Giá sỉ B2B (chưa VAT)"
     value: "850.000 đ"

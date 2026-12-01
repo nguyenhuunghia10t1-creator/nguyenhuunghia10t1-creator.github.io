@@ -68,7 +68,7 @@ export const DiagnosticLoopSection: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Header */}
         <div className="max-w-3xl">
-          <Eyebrow text="03 · TRẢI NGHIỆM XƯỞNG · HIỆU QUẢ KINH TẾ & AN TOÀN AI" accent="teal" />
+          <Eyebrow text="KHỐI 2 · DEMO · LÊ THANH LÂM · HIỆU QUẢ KINH TẾ & AN TOÀN AI" accent="teal" />
           <h2 className="font-display font-extrabold text-2xl sm:text-4xl text-[#111827] leading-tight">
             Từ bàn lắp ráp đến bài toán lãi ròng của chủ xưởng
           </h2>

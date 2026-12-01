@@ -5,12 +5,12 @@ import { usePresentation } from '../../context/PresentationContext';
 import { Eyebrow } from '../ui/Primitives';
 
 const BLOCK_TO_SCENE: Record<string, string> = {
-  kp: 'ops',
-  ka: 'ops',
-  kr: 'ops',
+  kp: 'kp',
+  ka: 'ka-kr',
+  kr: 'ka-kr',
   vp: 'vp',
-  cr: 'gtm',
-  ch: 'gtm',
+  cr: 'cr',
+  ch: 'ch',
   cs: 'cs',
   cost: 'cost',
   revenue: 'revenue',
@@ -87,7 +87,7 @@ export const BmcOverviewSection: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
           <div className="max-w-3xl">
-            <Eyebrow text="09 · BUSINESS MODEL CANVAS · 9 KHỐI HỢP NHẤT" accent="coral" />
+            <Eyebrow text="TỔNG THỂ · BUSINESS MODEL CANVAS · 9 KHỐI HỢP NHẤT" accent="coral" />
             <h2 className="font-display font-extrabold text-2xl sm:text-4xl text-[#111827] leading-tight mb-2">
               Bức tranh tổng thể 9 khối SmartBMS Core 48V–40A
             </h2>

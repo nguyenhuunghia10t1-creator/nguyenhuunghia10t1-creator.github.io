@@ -35,7 +35,7 @@ export const RevenueSection: React.FC = () => {
         {/* Header */}
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-3xl">
-            <Eyebrow text="05 · R$ · PHẠM TRÀ ĐÌNH BẢO · DÒNG DOANH THU & ĐỊNH GIÁ" dark accent="teal" />
+            <Eyebrow text="KHỐI 5 · R$ · PHẠM TRÀ ĐÌNH BẢO · DÒNG DOANH THU & ĐỊNH GIÁ" dark accent="teal" />
             <h2 className="font-display font-extrabold text-2xl sm:text-4xl text-white leading-tight">
               100% Bán đứt B2B giá 850k — tăng từ 204 lên 561 triệu sau 4 năm
             </h2>
