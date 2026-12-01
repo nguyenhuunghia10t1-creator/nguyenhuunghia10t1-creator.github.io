@@ -30,7 +30,7 @@ export const App: React.FC = () => {
       <Navbar />
       <ChaptersRail />
 
-      <main>
+      <main className="2xl:pl-14">
         {/* 01. Opening Hero & Live QR */}
         <HeroSection />
         <SectionSeam from="#FAF7F2" to="#111827" />

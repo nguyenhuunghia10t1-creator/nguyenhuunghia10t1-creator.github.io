@@ -1,38 +1,65 @@
 import React, { useState } from 'react';
-import { ChevronUp, LayoutGrid, QrCode, ShieldCheck, Compass } from 'lucide-react';
+import {
+  ChevronUp,
+  Compass,
+  LayoutGrid,
+  PanelLeftClose,
+  PanelLeftOpen,
+  QrCode,
+  ShieldCheck,
+} from 'lucide-react';
 import { siteConfig } from '../../config/site.config';
 import { usePresentation } from '../../context/PresentationContext';
 
 export const ChaptersRail: React.FC = () => {
   const { activeScene, goToScene, mode, openVault, setBmcOpen, setQrOpen } = usePresentation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [desktopExpanded, setDesktopExpanded] = useState(false);
 
   return (
     <>
-      {/* Desktop Floating Left Chapters Rail — directly inspired by nowaplanet.com */}
+      {/* Desktop Floating Left Chapters Rail — compact 48px pill rail by default so it NEVER overlaps content */}
       <aside
         aria-label="Điều hướng chương"
-        className="hidden 2xl:flex fixed left-4 top-1/2 -translate-y-1/2 z-30 flex-col items-start gap-1.5 pointer-events-auto"
+        className="hidden 2xl:flex fixed left-2.5 top-1/2 -translate-y-1/2 z-30 flex-col items-start pointer-events-auto"
       >
-        <div className="bg-[#FAF7F2]/95 backdrop-blur-sm border-2 border-[#111827] rounded-[6px] shadow-[3px_3px_0px_#111827] p-2 flex flex-col gap-1">
-          <div className="font-mono-tech text-[9px] font-bold uppercase tracking-widest text-slate-500 px-1 pb-1 border-b border-dashed border-[#F5B82E]">
-            CHƯƠNG
-          </div>
+        <div className="bg-[#FAF7F2]/96 backdrop-blur-sm border-2 border-[#111827] rounded-[7px] shadow-[3px_3px_0px_#111827] p-1.5 flex flex-col gap-1">
+          <button
+            type="button"
+            onClick={() => setDesktopExpanded((v) => !v)}
+            className="flex items-center justify-between gap-2 px-1 py-1 mb-0.5 border-b border-dashed border-[#F5B82E] text-slate-600 hover:text-[#111827] cursor-pointer"
+            title={desktopExpanded ? 'Thu gọn thanh chương' : 'Mở rộng tên chương'}
+          >
+            {desktopExpanded ? (
+              <>
+                <span className="font-mono-tech text-[9px] font-extrabold uppercase tracking-widest">
+                  CHƯƠNG
+                </span>
+                <PanelLeftClose className="w-3.5 h-3.5 shrink-0" />
+              </>
+            ) : (
+              <PanelLeftOpen className="w-3.5 h-3.5 mx-auto" />
+            )}
+          </button>
+
           {siteConfig.scenes.map((scene) => {
             const isActive = activeScene === scene.index;
             return (
               <button
                 key={scene.id}
                 type="button"
-                onClick={() => goToScene(scene.index)}
-                className={`group flex items-center gap-2 rounded-[4px] px-1.5 py-1 text-left transition-all cursor-pointer ${
+                onClick={() => {
+                  goToScene(scene.index);
+                  setDesktopExpanded(false);
+                }}
+                className={`group relative flex items-center gap-2 rounded-[4px] p-1 text-left transition-all cursor-pointer ${
                   isActive
                     ? 'bg-[#E85D3F] text-white shadow-[2px_2px_0px_#111827]'
-                    : 'text-slate-700 hover:bg-[#111827]/5'
+                    : 'text-slate-700 hover:bg-[#111827]/8'
                 }`}
               >
                 <span
-                  className={`font-mono-tech text-[10px] font-bold w-5 h-5 rounded-[3px] flex items-center justify-center border ${
+                  className={`font-mono-tech text-[10px] font-bold w-6 h-6 rounded-[3px] flex items-center justify-center border shrink-0 ${
                     isActive
                       ? 'bg-[#111827] text-[#F5B82E] border-[#111827]'
                       : 'bg-white text-slate-700 border-slate-300'
@@ -40,13 +67,16 @@ export const ChaptersRail: React.FC = () => {
                 >
                   {String(scene.index + 1).padStart(2, '0')}
                 </span>
-                <span
-                  className={`text-[11px] font-bold whitespace-nowrap transition-all ${
-                    isActive ? 'max-w-[130px] opacity-100 pr-1' : 'max-w-[115px] opacity-80'
-                  }`}
-                >
-                  {scene.shortLabel}
-                </span>
+
+                {desktopExpanded ? (
+                  <span className="text-[11px] font-bold whitespace-nowrap pr-1.5">
+                    {scene.shortLabel}
+                  </span>
+                ) : (
+                  <span className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity absolute left-full ml-2.5 top-1/2 -translate-y-1/2 bg-[#111827] text-white font-mono-tech text-[11px] font-bold whitespace-nowrap px-2.5 py-1 rounded-[4px] border border-slate-700 shadow-[3px_3px_0px_#0D9488] z-50">
+                    {String(scene.index + 1).padStart(2, '0')} · {scene.shortLabel}
+                  </span>
+                )}
               </button>
             );
           })}
