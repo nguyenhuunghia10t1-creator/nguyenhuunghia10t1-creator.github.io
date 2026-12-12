@@ -1,0 +1,28 @@
+IRON DUSK / Ashen Village
+Original vehicle meshes, visual effects, interface and scenery built for this project.
+Vehicle designs are stylized game art. All gameplay stats are fictional.
+
+Oswald — Copyright 2016 The Oswald Project Authors. SIL Open Font License, see OFL.txt.
+https://github.com/googlefonts/OswaldFont
+
+Poly Haven CC0 assets https://polyhaven.com/license
+Dry Field by Greg Zaal https://polyhaven.com/a/dry_field
+https://polyhaven.com/a/rusty_metal_02
+https://polyhaven.com/a/worn_planks
+https://polyhaven.com/a/rocky_terrain_02
+https://polyhaven.com/a/brick_wall_001
+https://polyhaven.com/a/roof_tiles_14
+https://polyhaven.com/a/brown_mud_leaves_01
+https://polyhaven.com/a/aerial_grass_rock
+
+Engine-loop heavy vehicle/tank — Nayckron, qubodup. CC BY 3.0
+https://opengameart.org/content/engine-loop-heavy-vehicletank
+https://creativecommons.org/licenses/by/3.0/
+Source MP3 is unchanged. Pitch, looping and gain are varied in the game.
+Mechanical Explosion — Spring Spring, CC0
+https://opengameart.org/content/mechanical-explosion
+Sci-Fi Sounds — Kenney (www.kenney.nl), CC0
+https://opengameart.org/content/sci-fi-sounds
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Three.js and add-ons — MIT license, see THREE.txt.
