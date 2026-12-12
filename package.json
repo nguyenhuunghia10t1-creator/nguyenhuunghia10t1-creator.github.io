@@ -1,0 +1,32 @@
+{
+  "name": "iron-dusk",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "models": "node art/build.mjs",
+    "build": "tsc --noEmit && vite build",
+    "test": "tsx --test tests/*.test.ts",
+    "server": "wrangler dev",
+    "deploy:rooms": "wrangler deploy",
+    "smoke": "node tests/smoke.mjs"
+  },
+  "dependencies": {
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261210.1",
+    "@gltf-transform/core": "^4.2.0",
+    "@gltf-transform/functions": "^4.2.0",
+    "@types/node": "^24.0.0",
+    "@types/three": "^0.180.0",
+    "playwright-core": "^1.55.0",
+    "prettier": "^3.6.0",
+    "tsx": "^4.20.3",
+    "typescript": "^5.9.2",
+    "vite": "^7.3.0",
+    "wrangler": "4.171.0",
+    "ws": "^8.18.3"
+  }
+}

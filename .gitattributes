@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.jpg binary
+*.ttf binary
+*.mp3 binary
+*.ogg binary
+*.glb binary
+*.wav binary
+*.hdr binary
+legacy/index.html -text

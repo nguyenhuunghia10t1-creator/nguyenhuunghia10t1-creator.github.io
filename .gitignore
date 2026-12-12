@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.pages/
+.wrangler/
+.env*
+.dev.vars*
+checks/
+*.log
