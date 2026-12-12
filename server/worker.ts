@@ -1,4 +1,4 @@
-import { Game, idle, type Seat, type Mode } from "../src/game";
+import { Game, type Seat, type Mode } from "../src/game";
 import { fleet, clamp } from "../src/catalog";
 
 type Env = { ROOMS: DurableObjectNamespace };
@@ -55,6 +55,9 @@ type Client = {
   rate: number;
   start: number;
   last: number;
+  pressedFire?: boolean;
+  pressedSmoke?: boolean;
+  heldFire?: boolean;
 };
 export class Room {
   private clients = new Set<Client>();
@@ -236,14 +239,19 @@ export class Room {
     if (p.type === "input" && this.state === "game") {
       const val = (x: unknown, b = 1) =>
         typeof x === "number" && Number.isFinite(x) ? clamp(x, -b, b) : 0;
+      // Multiple packets may arrive before a simulation tick. Preserve taps
+      // while letting the newest packet control movement and held buttons.
+      c.heldFire = p.fire === true;
+      c.pressedFire ||= c.heldFire;
+      c.pressedSmoke ||= p.smoke === true;
       this.game!.inputs.set(s.id, {
         gas: val(p.gas),
         turn: val(p.turn),
         yaw: val(p.yaw, Math.PI),
         pitch: val(p.pitch, 0.5),
-        fire: p.fire === true,
+        fire: c.pressedFire,
         he: p.he === true,
-        smoke: p.smoke === true,
+        smoke: c.pressedSmoke,
       });
       c.last = Date.now();
       return;
@@ -337,6 +345,15 @@ export class Room {
     while (now - this.previous >= 50) {
       this.previous += 50;
       this.game.step();
+      for (const c of this.clients) {
+        if (!c.pressedFire && !c.pressedSmoke) continue;
+        const cmd = this.game.inputs.get(c.id);
+        if (cmd) {
+          cmd.fire = !!c.heldFire;
+          cmd.smoke = false;
+        }
+        c.pressedFire = c.pressedSmoke = false;
+      }
       if (this.game.w.winner !== -1 && !this.game.w.wait) {
         this.broadcast({
           type: "world",

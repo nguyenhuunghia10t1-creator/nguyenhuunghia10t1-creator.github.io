@@ -69,7 +69,21 @@ try {
     const w = await Promise.all(group.map((c) => c.get("world")));
     assert.ok(w.every((o) => o.w.mode === mode && o.w.units.length === 8));
     a.send({ type: "input", gas: 1, turn: 0, yaw: 0, fire: true, smoke: true });
-    await b.get("world", (p) => p.w.clouds.length === 1 && p.w.units[0].v > 0);
+    a.send({
+      type: "input",
+      gas: 1,
+      turn: 0,
+      yaw: 0,
+      fire: false,
+      smoke: false,
+    });
+    await b.get(
+      "world",
+      (p) =>
+        p.w.clouds.length === 1 &&
+        p.w.units[0].v > 0 &&
+        p.w.units[0].reload > 0,
+    );
     b.ws.close();
     await a.get("lobby", (p) => p.users[1]?.offline);
     const recon = await connect(room, second.token);

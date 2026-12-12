@@ -71,7 +71,12 @@ try {
   });
   send({ type: "join", name: "Test B" });
   await p.waitForFunction(
-    () => document.querySelectorAll(".member").length === 2,
+    () =>
+      document.querySelectorAll(".member").length === 2 &&
+      document.querySelector("#roomModel")?.value === "11" &&
+      [...document.querySelectorAll(".member .ok")].some(
+        (el) => el.textContent === "✓",
+      ),
   );
   await click("ready");
   await p.waitForFunction(() =>
