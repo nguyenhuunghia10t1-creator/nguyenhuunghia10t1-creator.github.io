@@ -4,6 +4,7 @@ import { landscape } from "./land";
 import { type World, type FX, type Unit } from "./game";
 import { clamp, delta, map, fleet } from "./catalog";
 const V = T.Vector3;
+const cameraObstacles = map.filter((p) => p.h > 3.4 && p.type !== "oak");
 const models = new Map<number, Promise<T.Group>>();
 const loaded = new Map<number, T.Group>();
 const loader = new GLTFLoader();
@@ -169,6 +170,9 @@ export class View {
   radius = 12.8;
   tilt = 3.02;
   private actors = new Map<string, T.Group>();
+  private mist: T.Sprite[] = [];
+  private particles: T.Sprite[] = [];
+  private fragments: T.Mesh[] = [];
   private effects: {
     obj: T.Sprite | T.Mesh;
     v: T.Vector3;
@@ -287,13 +291,54 @@ export class View {
     }
     this.actors.clear();
     this.updateRuins([]);
-    for (const f of this.effects) {
-      this.scene.remove(f.obj);
-      if (f.obj instanceof T.Sprite) f.obj.material.dispose();
-    }
+    for (const f of this.effects) this.recycle(f.obj);
+    for (const sprite of this.mist) sprite.visible = false;
     this.effects = [];
     this.tracers.clear();
     this.kicked.clear();
+  }
+  private recycle(obj: T.Sprite | T.Mesh) {
+    this.scene.remove(obj);
+    if (obj instanceof T.Sprite) this.particles.push(obj);
+    else this.fragments.push(obj);
+  }
+  // Keep a fixed, gently moving set of smoke billboards. The amount of
+  // overdraw must not grow with the monitor refresh rate.
+  private clouds(w: World) {
+    let n = 0;
+    for (const cloud of w.clouds) {
+      const elapsed = 9 - cloud.life,
+        fade = Math.min(1, 0.25 + elapsed * 3, cloud.life * 2);
+      for (let i = 0; i < 7; i++) {
+        let sprite = this.mist[n++];
+        if (!sprite) {
+          sprite = new T.Sprite(
+            new T.SpriteMaterial({
+              map: smokeTexture,
+              depthWrite: false,
+              transparent: true,
+              color: 0xafa99a,
+            }),
+          );
+          this.mist.push(sprite);
+          this.scene.add(sprite);
+        }
+        sprite.visible = true;
+        const angle = (i * Math.PI) / 3 + elapsed * 0.035,
+          radius = i === 6 ? 0 : 6.75;
+        sprite.position.set(
+          cloud.x + Math.cos(angle) * radius,
+          3.1 + Math.sin(i * 4 + elapsed * 0.45) * 1.2,
+          cloud.z + Math.sin(angle) * radius,
+        );
+        sprite.scale.setScalar(
+          (i === 6 ? 26 : 21) * (1 + 0.04 * Math.sin(i + elapsed)),
+        );
+        sprite.material.opacity = fade * 0.97;
+        sprite.material.rotation = angle + elapsed * 0.031;
+      }
+    }
+    for (; n < this.mist.length; n++) this.mist[n].visible = false;
   }
   particle(
     x: number,
@@ -308,16 +353,20 @@ export class View {
   ) {
     if (this.effects.length > 360) return;
     const obj = solid
-      ? new T.Mesh(this.debris, this.rock)
-      : new T.Sprite(
+      ? (this.fragments.pop() ?? new T.Mesh(this.debris, this.rock))
+      : (this.particles.pop() ??
+        new T.Sprite(
           new T.SpriteMaterial({
             map: smokeTexture,
             depthWrite: false,
             transparent: true,
-            color,
-            rotation: Math.random() * 6,
           }),
-        );
+        ));
+    if (obj instanceof T.Sprite) {
+      obj.material.color.setHex(color);
+      obj.material.rotation = Math.random() * 6;
+      obj.material.opacity = 1;
+    }
     obj.position.set(x, y, z);
     obj.scale.setScalar(size);
     this.scene.add(obj);
@@ -344,7 +393,7 @@ export class View {
       const group = this.actors.get(e.who),
         tip = group?.getObjectByName("Recoil") as T.Mesh;
       if (tip) {
-        tip.geometry.computeBoundingBox();
+        if (!tip.geometry.boundingBox) tip.geometry.computeBoundingBox();
         const p = tip.localToWorld(
           new V(0, 0, tip.geometry.boundingBox!.min.z),
         );
@@ -385,8 +434,7 @@ export class View {
     this.effects = this.effects.filter((f) => {
       const { obj, v, solid } = f;
       if ((f.life -= dt) <= 0) {
-        this.scene.remove(obj);
-        if (obj instanceof T.Sprite) obj.material.dispose();
+        this.recycle(obj);
         return false;
       }
       obj.position.addScaledVector(v, dt);
@@ -438,11 +486,10 @@ export class View {
     }
     const top = g.getObjectByName("Crown")!,
       gun = g.getObjectByName("Recoil")!;
-    const k = 1 - Math.exp(-dt * 23);
-    if (Math.hypot(g.position.x - x, g.position.z - z) > 14) g.rotation.y = -a;
-    g.getObjectByName("Crown")!.rotation.y = a - yaw;
-    g.position.set(x, 0.05, z);
-    g.position.lerp(new V(x, 0.05, z), k);
+    const jump = Math.hypot(g.position.x - x, g.position.z - z) > 9;
+    const k = jump ? 1 : 1 - Math.exp(-dt * 32);
+    g.position.x += (x - g.position.x) * k;
+    g.position.z += (z - g.position.z) * k;
     g.rotation.y += delta(-a - g.rotation.y) * k;
     top.rotation.y += delta(a - yaw - top.rotation.y) * k;
     const kick = Math.max(0, (this.kicked.get(id) || 0) - dt * 1.5);
@@ -529,18 +576,7 @@ export class View {
       });
       while (this.tracers.children.length > w.shots.length)
         this.tracers.remove(this.tracers.children.at(-1)!);
-      for (const c of w.clouds)
-        for (let i = 0; i < Math.ceil(dt * 32); i++)
-          this.particle(
-            c.x + Math.random() * 15 - 7.5,
-            2,
-            c.z + Math.random() * 15 - 7.5,
-            0xafa99a,
-            16,
-            1.6,
-            1,
-            1.6,
-          );
+      this.clouds(w);
       const pos =
         this.actors.get(focus.id)?.position || new V(focus.x, 0, focus.z);
       const dir = new V(
@@ -554,15 +590,12 @@ export class View {
       if (sight) {
         cam.position.y += 1.28;
         cam.position.addScaledVector(dir, 0.45);
-        this.actors.get(focus.id)?.traverse((o) => (o.visible = false));
       } else {
         let length = 12 / zoom;
         for (let j = 0.5; j < length; j += 0.45) {
           if (
-            map.some(
+            cameraObstacles.some(
               (p) =>
-                p.h > 3.4 &&
-                p.type !== "oak" &&
                 Math.abs(p.x - pos.x + dir.x * j) < p.w + 0.45 &&
                 Math.abs(p.z - pos.z + dir.z * j) < p.d + 0.45 &&
                 !w.broken.includes(p.id),
@@ -575,8 +608,7 @@ export class View {
         cam.position.addScaledVector(dir, -length);
         cam.position.y = Math.max(2.91, cam.position.y + 3.15);
       }
-      for (const [id, g] of this.actors)
-        if (!sight || id !== focus.id) g.traverse((o) => (o.visible = true));
+      for (const [id, g] of this.actors) g.visible = !sight || id !== focus.id;
       cam.fov = sight ? 55 / zoom : 58;
       cam.position.y += (Math.random() - 0.5) * this.shake * this.strength;
       cam.lookAt(anchor.addScaledVector(dir, sight ? 115 : 54));

@@ -87,20 +87,43 @@ try {
     await click(q, "join");
     await q.waitForSelector("body.room .code");
     await p.selectOption("#mode", "rounds");
-    await click(p, "bot:0");
-    await click(p, "bot:1");
+    for (let i = 0; i < 6; i++) {
+      await click(p, "bot:" + (i % 2));
+      await p.waitForFunction(
+        (n) => document.querySelectorAll(".member").length === n,
+        i + 3,
+      );
+    }
+    await q.waitForFunction(
+      () => document.querySelectorAll(".member").length === 8,
+    );
+    await Promise.all(
+      [p, q].map((page) => page.waitForLoadState("networkidle")),
+    );
     await q.selectOption("#roomModel", "11");
     await q.waitForTimeout(800);
     await click(q, "ready");
     await click(p, "ready");
+    await p.waitForFunction(() =>
+      [...document.querySelectorAll(".member .ok")].every(
+        (el) => el.textContent === "✓",
+      ),
+    );
     await shot(p, "room");
     await click(p, "launch");
     await Promise.all(
       [p, q].map((a) => a.waitForSelector("body.play", { state: "attached" })),
     );
+    for (const page of [p, q]) await page.keyboard.down("w");
+    await q.waitForTimeout(2400);
     await shot(q, "multiplayer");
+    await p.keyboard.press("e");
+    await p.waitForTimeout(1800);
+    for (const page of [p, q]) await page.keyboard.up("w");
     await q.close();
-    console.log("Two independent browser contexts started a match");
+    console.log(
+      "Two independent Chrome contexts and 6 bots started an elimination match",
+    );
   }
   console.log("Errors", errors);
   assert.equal(errors.length, 0);

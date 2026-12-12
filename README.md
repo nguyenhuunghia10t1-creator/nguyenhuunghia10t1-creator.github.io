@@ -49,6 +49,8 @@ Chạy build phát hành trong phiên shell sạch để sử dụng địa ch�
 - `npm run smoke` dùng Chrome đã cài để kiểm tra luồng chơi đơn trên cổng 5192.
 - `node tests/online.mjs` và `node tests/match.mjs` mở phòng thử trên mạng, tiêu thụ hạn mức Worker. Bài match chạy 8 client tự động với thao tác đã lập trình.
 - `node tests/perf.mjs https://verdefsoft.me/tank-war-beta/` đo khung hình trên trình duyệt tại máy chạy thử.
+- `node tests/duo.mjs https://verdefsoft.me/tank-war-beta/` đo ở 1920×1080 với một phiên Chrome, một người chơi mô phỏng qua WebSocket và ba bot mỗi đội. Hai lần lấy mẫu kéo dài 5,3 giây mỗi lần, khi lái và khi dùng khói. So sánh số khung hình camera thực sự dịch chuyển (`changed`) với tổng số khung hình (`frames`). Bài thử cũng ghi thời gian khung hình ở phân vị 95, số khung trên 50 ms và khoảng cách giữa các gói tin. Khoảng cách gói tin khác với thời gian khứ hồi của mạng.
+- `node tests/smoke.mjs https://verdefsoft.me/tank-war-beta/` kiểm tra giao diện chơi đơn và mở phòng đấu loại bằng hai phiên Chrome độc lập với sáu bot. Các bài kiểm tra online tạo phòng tạm, dùng hạn mức của Worker.
 
 ## Triển khai và phục hồi
 
@@ -66,6 +68,6 @@ node scripts/verify.mjs tank-war
 
 Script xuất bản so sánh manifest beta với bản build, chỉ cập nhật đường dẫn được chọn, kiểm tra CNAME và từ chối ghi đè thay đổi đồng thời. Nếu cần phục hồi, tạo commit đảo thay đổi của riêng lần phát hành game trên main. Bản HTML ban đầu được lưu tại legacy/index.html. Khi cập nhật Worker, tránh thời điểm có trận đang chạy.
 
-Mỗi phòng chạy trong một Durable Object, mô phỏng 20 lần/giây, gửi bản tin trạng thái khoảng 10 lần/giây. Trạng thái phòng chỉ lưu trong bộ nhớ. Sau khi mất kết nối, trình duyệt thử khôi phục trong khoảng 30 giây. Khi phiên máy chủ khởi động lại, phòng có thể mất. Phòng chờ không hoạt động được đóng sau 15 phút. Người có mã mời có thể tham gia khi còn chỗ. Không có tài khoản, ghép trận công khai hoặc lưu thành tích lâu dài.
+Mỗi phòng chạy trong một Durable Object, mô phỏng 20 lần/giây, gửi bản tin trạng thái khoảng 10 lần/giây. Trình duyệt nội suy chuyển động xe khác giữa các bản tin và dự đoán chuyển động xe đang lái trong tối đa 150 ms. Máy chủ vẫn quyết định va chạm, điểm số và kết quả trận. Trạng thái phòng chỉ lưu trong bộ nhớ. Sau khi mất kết nối, trình duyệt thử khôi phục trong khoảng 30 giây. Khi phiên máy chủ khởi động lại, phòng có thể mất. Phòng chờ không hoạt động được đóng sau 15 phút. Người có mã mời có thể tham gia khi còn chỗ. Không có tài khoản, ghép trận công khai hoặc lưu thành tích lâu dài.
 
 Theo dõi số yêu cầu và thời gian hoạt động trong Cloudflare Workers & Pages. [Hạn mức Cloudflare](https://developers.cloudflare.com/durable-objects/platform/pricing/) phụ thuộc gói tài khoản và lưu lượng của các ứng dụng dùng chung.

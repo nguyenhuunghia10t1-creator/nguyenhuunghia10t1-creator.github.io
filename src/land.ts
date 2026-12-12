@@ -46,6 +46,9 @@ export function landscape(scene: T.Scene) {
  }`,
     }),
   );
+  // The sky shader evaluates six layers of noise. Draw it after opaque
+  // scenery so already covered pixels fail the depth test first.
+  sky.renderOrder = 1000;
   scene.add(sky);
   new HDRLoader().load("./dry_field.hdr", (t) => {
     t.mapping = T.EquirectangularReflectionMapping;
@@ -189,13 +192,11 @@ export function landscape(scene: T.Scene) {
     dummy.scale.set(w, h, d);
     dummy.rotation.set(a, b, r);
     dummy.updateMatrix();
-    batches
-      .get(key)!
-      .parts.push({
-        mat: dummy.matrix.clone(),
-        color: new T.Color(c),
-        id: owner,
-      });
+    batches.get(key)!.parts.push({
+      mat: dummy.matrix.clone(),
+      color: new T.Color(c),
+      id: owner,
+    });
   }
   for (const p of map) {
     const { x, z, w, d, h, type } = p;
@@ -446,6 +447,7 @@ export function landscape(scene: T.Scene) {
     intact = new Map<number, (() => void)[]>();
   for (const { g, m, parts } of batches.values()) {
     const mesh = new T.InstancedMesh(g, m, parts.length);
+    mesh.matrixAutoUpdate = false;
     mesh.castShadow = g !== blade;
     mesh.receiveShadow = true;
     parts.forEach(({ mat, color, id }, i) => {
@@ -463,6 +465,7 @@ export function landscape(scene: T.Scene) {
       owned.get(id)!.push(() => set(new T.Matrix4().makeScale(0, 0, 0)));
       intact.get(id)!.push(() => set(mat));
     });
+    mesh.computeBoundingSphere();
     scene.add(mesh);
   }
   let gone = new Set<number>();

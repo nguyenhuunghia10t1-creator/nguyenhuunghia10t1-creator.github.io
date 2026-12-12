@@ -1,4 +1,6 @@
 import "./style.css";
+import { Motion } from "./motion";
+const motion = new Motion();
 import { View, loadModel } from "./view";
 import { HUD } from "./hud";
 import { Sound } from "./sound";
@@ -26,6 +28,7 @@ let yaw = 0,
   zoom = 1,
   he = false,
   fire = false,
+  tap = false,
   smoke = false,
   cruise = 0,
   drag = false,
@@ -56,7 +59,7 @@ function fail(e: unknown) {
 }
 function release() {
   keys.clear();
-  fire = smoke = free = false;
+  fire = tap = smoke = free = false;
   cruise = 0;
 }
 function lock() {
@@ -96,6 +99,7 @@ function go(next: Screen) {
   }
   if (next === "play") {
     view.clear();
+    motion.reset();
     hud.hits = [];
     release();
     pitch = 0;
@@ -123,6 +127,7 @@ function home() {
   history.replaceState(null, "", location.pathname);
   modal.close();
   game = world = lobby = undefined;
+  motion.reset();
   id = "me";
   pref.stage = 0;
   pref.nation = -1;
@@ -148,6 +153,7 @@ const endpoint =
 function connect(code: string, token?: string) {
   const seq = ++connection;
   socket?.close();
+  motion.reset();
   let welcomed = false,
     terminal = false;
   const ws = (socket = new WebSocket(endpoint + code));
@@ -197,6 +203,7 @@ function connect(code: string, token?: string) {
           tr("Nhấn vào màn hình để điều khiển", "Click the screen to control"),
         );
       }
+      motion.push(world!, performance.now());
       effects(p.events);
     } else if (p.type === "result") {
       world = p.w;
@@ -232,12 +239,7 @@ function connect(code: string, token?: string) {
   };
 }
 const mine = () => world?.units.find((u) => u.id === id);
-const focus = () => {
-  const me = mine();
-  return me?.hp
-    ? me
-    : world?.units.find((u) => u.team === me?.team && u.hp) || me;
-};
+
 function effects(events: FX[]) {
   const me = mine();
   if (!me) return;
@@ -462,7 +464,10 @@ canvas.onmousedown = (e) => {
     lock();
     return;
   }
-  if (!e.button) fire = true;
+  if (!e.button) {
+    fire = true;
+    tap = true;
+  }
   if (e.button === 2) zoom = zoom >= 3 ? 1 : 5;
 };
 addEventListener("mouseup", () => {
@@ -496,6 +501,7 @@ addEventListener("keydown", (e) => {
   if (e.repeat) return;
   if (k === "Escape") show("settings");
   if (k === "KeyE") smoke = true;
+  if (k === "Space") tap = true;
   if (k === "Digit1" || k === "Digit2") he = k === "Digit2";
   if (k === "KeyR" || k === "KeyF")
     cruise = clamp(cruise + (k === "KeyR" ? 0.5 : -0.5), -1, 1);
@@ -528,7 +534,7 @@ function command() {
     turn: down("KeyD") - down("KeyA"),
     yaw: delta(free ? gunYaw : yaw),
     pitch,
-    fire: fire || keys.has("Space"),
+    fire: fire || tap || keys.has("Space"),
     he,
     smoke,
   };
@@ -544,7 +550,7 @@ function loop(now: number) {
       while (dtSum >= STEP) {
         game.inputs.set(id, command());
         game.step();
-        smoke = false;
+        smoke = tap = false;
         dtSum -= STEP;
         effects(game.drain());
         if (world.winner >= 0) {
@@ -552,20 +558,31 @@ function loop(now: number) {
           return;
         }
       }
-    } else if (lobby && now - sendTime >= 49) {
-      send({ type: "input", ...command() });
-      smoke = false;
+    }
+    const cmd = command();
+    if (
+      lobby &&
+      socket?.readyState === WebSocket.OPEN &&
+      socket.bufferedAmount < 1024 &&
+      (now - sendTime >= 49 || ((tap || smoke) && now - sendTime >= 27))
+    ) {
+      send({ type: "input", ...cmd });
+      smoke = tap = false;
       sendTime = now;
     }
-    const t = focus(),
-      me = mine();
+    const frame =
+      lobby && motion.ready ? motion.sample(now, dt, id, cmd) : world;
+    const me = frame.units.find((u) => u.id === id);
+    const t = me?.hp
+      ? me
+      : frame.units.find((u) => u.team === me?.team && u.hp) || me;
     if (!t || !me) return;
     if (!me.hp) {
       yaw = t.yaw;
       pitch = t.pitch;
     }
-    view.draw(dt, world, t, pref.model, yaw, pitch, zoom, false);
-    hud.draw(world, t, me, view, tr, zoom, he, fps);
+    view.draw(dt, frame, t, pref.model, yaw, pitch, zoom, false);
+    hud.draw(frame, t, me, view, tr, zoom, he, fps);
     audio.move(modal.open ? undefined : t);
   } else if (!document.hidden && now - lastMenu > 31) {
     lastMenu = now;

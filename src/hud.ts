@@ -4,6 +4,7 @@ import type { View } from "./view";
 export type Translate = (vi: string, en: string) => string;
 const canvas = document.querySelector<HTMLCanvasElement>("#hud")!,
   g = canvas.getContext("2d")!;
+const landmarks = map.filter((p) => p.type !== "oak");
 const white = "#f3f0df",
   gold = "#f4cd8d",
   cyan = "#89e2ea",
@@ -96,8 +97,8 @@ export class HUD {
       mx = W - r - 25,
       my = H - r - 26;
     rect(mx - r - 4, my - r - 4, 2 * r + 8, 2 * r + 8);
-    for (const p of map)
-      if (p.type !== "oak" && !w.broken.includes(p.id))
+    for (const p of landmarks)
+      if (!w.broken.includes(p.id))
         rect(
           mx + ((p.x - p.w) * r) / 300,
           my + ((p.z - p.d) * r) / 300,
@@ -107,7 +108,7 @@ export class HUD {
         );
     for (const u of w.units) {
       const friend = u.team === me.team;
-      if (!u.hp || (!friend && (!visible(w, t, u) || dist(t, u) > 245)))
+      if (!u.hp || (!friend && (dist(t, u) > 245 || !visible(w, t, u))))
         continue;
       const c = u === t ? white : friend ? cyan : red;
       dot(mx + (u.x * r) / 300, my + (u.z * r) / 300, u === t ? 4.7 : 3.3, c);
