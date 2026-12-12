@@ -26,3 +26,18 @@ https://opengameart.org/content/sci-fi-sounds
 https://creativecommons.org/publicdomain/zero/1.0/
 
 Three.js and add-ons — MIT license, see THREE.txt.
+
+Exterior art references for version 2.1
+The photos informed the original meshes, paint and markings. No photos are bundled.
+T-34-85 — https://pikabu.ru/story/tanki_ch2_pokhozhe_budet_i_tretya_11889358
+IS-2 — https://www.realhistoryonline.com/ground/is2-heavy-tank/
+Tiger I — https://www.geograph.org.uk/photo/3573454
+Panzer IV — https://www.joonsquare.co.uk/museums/the-tank-museum-bournemouth-christchurch-and-poole-eng
+M4 Sherman — https://www.europe1.fr/societe/le-musee-de-sainte-mere-eglise-va-se-doter-dun-nouveau-char-de-1943-2940692
+M26 Pershing — https://usautoindustryworldwartwo.com/M26-M46tanks.htm
+Type 97 Chi-Ha — https://blog.livedoor.jp/atsushi_wakamatsu/archives/27673386.html
+Type 3 Chi-Nu — https://tanks-encyclopedia.com/ww2/jap/type_3_chi-nu.php
+Somua S35 — https://military-history.fandom.com/wiki/SOMUA_S35
+Char B1 bis — https://www.valka.cz/Char-B1-bis-t501
+Cromwell — https://commons.wikimedia.org/wiki/File%3ACromwell_tank_in_the_Bovington_Tank_Museum_02.jpg
+Churchill VII — https://cameraderie.org/threads/bovington-tank-museum.58054/
