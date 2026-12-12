@@ -131,7 +131,7 @@ const sha = git(
   "-p",
   parent,
   "-m",
-  "Publish Iron Dusk 2.0 at /" + target + "/",
+  "Publish Iron Dusk 2.1 at /" + target + "/",
 );
 git("push", "origin", sha + ":refs/heads/main");
 assert.ok(git("ls-remote", "origin", "refs/heads/main").startsWith(sha));

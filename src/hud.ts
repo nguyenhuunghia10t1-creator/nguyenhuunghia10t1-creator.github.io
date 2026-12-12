@@ -38,6 +38,10 @@ function dot(x: number, y: number, r: number, c: string, stroke = false) {
   stroke ? g.stroke() : g.fill();
 }
 const labels: Record<string, [string, string]> = {
+  bounce: ["NẢY ĐẠN", "RICOCHET"],
+  block: ["KHÔNG XUYÊN", "NO PENETRATION"],
+  saved: ["GIÁP ĐÃ CHẶN", "ARMOR BLOCKED"],
+  deflected: ["ĐÃ ĐẨY LỆCH ĐẠN", "DEFLECTED"],
   track: ["ĐỨT XÍCH", "TRACKED"],
   fire: ["BỐC CHÁY", "ON FIRE"],
   kill: ["HẠ GỤC", "DESTROYED"],
@@ -50,6 +54,12 @@ export class HUD {
   event(e: FX, id: string) {
     if (e.who === id && labels[e.kind])
       this.hits.push({ ...e, born: performance.now() });
+    else if (e.target === id && (e.kind === "block" || e.kind === "bounce"))
+      this.hits.push({
+        ...e,
+        kind: e.kind === "block" ? "saved" : "deflected",
+        born: performance.now(),
+      });
   }
   draw(
     w: World,
@@ -221,13 +231,14 @@ export class HUD {
       const age = (performance.now() - e.born) / 1000;
       if (age > 1.3) return false;
       g.globalAlpha = Math.min(1, (1.3 - age) * 3);
+      const saved = e.kind === "saved" || e.kind === "deflected";
       text(
-        "−" + e.amount + "  " + tr(...labels[e.kind]),
-        x + 92,
+        (e.amount ? "−" + e.amount + "  " : "") + tr(...labels[e.kind]),
+        saved ? x - 92 : x + 92,
         y - 26 - age * 52,
         19,
-        gold,
-        "left",
+        saved ? cyan : e.amount ? gold : white,
+        saved ? "right" : "left",
       );
       g.globalAlpha = 1;
       return true;

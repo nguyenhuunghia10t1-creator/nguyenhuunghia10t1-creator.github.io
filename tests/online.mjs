@@ -87,6 +87,39 @@ try {
         c.ws.close();
       }
   }
+  const a = await connect();
+  const first = await a.get("welcome");
+  const b = await connect(first.room);
+  await b.get("welcome");
+  a.send({ type: "pick", model: 6 });
+  b.send({ type: "pick", model: 11 });
+  await a.get(
+    "lobby",
+    (m) => m.users[0].model === 6 && m.users[1]?.model === 11,
+  );
+  for (const c of [a, b]) c.send({ type: "ready" });
+  await a.get("lobby", (m) => m.users.every((u) => u.ready));
+  a.send({ type: "start" });
+  const initial = (await a.get("world")).w;
+  for (const [kind, yaw] of [
+    ["block", 0],
+    ["bounce", Math.atan2(1.28, 428)],
+  ]) {
+    a.send({ type: "input", fire: true, yaw });
+    const [left, right] = await Promise.all(
+      [a, b].map((c) =>
+        c.get("world", (m) => m.events.some((e) => e.kind === kind)),
+      ),
+    );
+    assert.deepEqual(left, right);
+    const hit = left.events.find((e) => e.kind === kind);
+    assert.equal(hit.amount, 0);
+    assert.equal(left.w.units[1].hp, initial.units[1].hp);
+    assert.equal(left.w.units[0].damage, 0);
+    if (kind === "bounce") assert.ok(Number.isFinite(hit.deflect));
+    console.log("PASS", kind, "both clients agree, HP", left.w.units[1].hp);
+  }
+  for (const c of [a, b]) c.send({ type: "leave" });
 } finally {
   for (const c of all) c.ws.close();
 }

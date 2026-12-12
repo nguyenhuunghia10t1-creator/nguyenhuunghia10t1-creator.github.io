@@ -1,5 +1,6 @@
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { paint } from "./paint";
 import { landscape } from "./land";
 import { type World, type FX, type Unit } from "./game";
 import { clamp, delta, map, fleet } from "./catalog";
@@ -19,86 +20,39 @@ const normal = tex("nor_gl"),
 const steel = new T.MeshStandardMaterial({
   vertexColors: true,
   roughness: 1,
-  metalness: 0.38,
+  metalness: 0.29,
   normalMap: normal,
   normalScale: new T.Vector2(0.68, 0.68),
   roughnessMap: rust,
   side: T.DoubleSide,
 });
-steel.onBeforeCompile = (s) => {
-  s.uniforms.grain = { value: metal };
-  s.fragmentShader =
-    "uniform sampler2D grain;\n" +
-    s.fragmentShader.replace(
-      "#include <color_fragment>",
-      `#include <color_fragment>
- vec3 wear=texture2D(grain,vNormalMapUv).rgb;
- diffuseColor.rgb*=.38+wear.g*.69;
- diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.15,.065,.024),.37*smoothstep(.08,.36,wear.r-wear.g));`,
-    );
-};
+paint(steel, metal);
+const farParts = new WeakMap<T.BufferGeometry, T.BufferGeometry>();
 const charred = steel.clone();
 charred.color.setHex(0x333333);
-function insignia(id: number) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 256;
-  canvas.height = 128;
-  const c = canvas.getContext("2d")!;
-  c.fillStyle = "#e9dec2";
-  c.font = "bold 76px Oswald, sans-serif";
-  c.fillText(String(217 + id * 17), 104, 92);
-  c.fillStyle = [
-    "#a52e18",
-    "#f4eace",
-    "#f4eace",
-    "#b92a23",
-    "#b53a28",
-    "#e9dfca",
-  ][id >> 1];
-  if (id < 2 || id === 4 || id === 5) {
-    c.beginPath();
-    for (let i = 0; i < 10; i++) {
-      const a = (i * Math.PI) / 5,
-        r = i % 2 ? 21 : 49;
-      c.lineTo(53 + Math.sin(a) * r, 63 - Math.cos(a) * r);
-    }
-    c.fill();
-  } else if (id < 4 || id >= 10) {
-    c.fillRect(41, 22, 22, 84);
-    c.fillRect(10, 53, 84, 22);
-  } else {
-    for (const [j, color] of [
-      "#eee7ce",
-      "#bc3926",
-      id >= 8 ? "#394460" : "#bc3926",
-    ].entries()) {
-      c.fillStyle = color;
-      c.beginPath();
-      c.arc(53, 63, 42 - j * 11, 0, 7);
-      c.fill();
-    }
-  }
-  const texture = new T.CanvasTexture(canvas);
-  texture.colorSpace = T.SRGBColorSpace;
-  return new T.MeshBasicMaterial({
-    map: texture,
-    transparent: true,
-    opacity: 0.83,
-    depthWrite: false,
-  });
-}
 export function loadModel(id: number) {
   if (!models.has(id))
     models.set(
       id,
       loader
-        .loadAsync("./fleet/" + id + ".glb")
+        .loadAsync("./fleet/" + id + ".glb?v=21")
         .then(({ scene: g }) => {
           const top = g.getObjectByName("Crown") as T.Mesh,
             gun = g.getObjectByName("Recoil")!;
           g.traverse((o) => {
             if (o instanceof T.Mesh) {
               o.material = steel;
+              const full = o.geometry;
+              if (o.userData.near > 0 && o.userData.near < full.index.count) {
+                const light = new T.BufferGeometry();
+                for (const name in full.attributes)
+                  light.setAttribute(name, full.attributes[name]);
+                light.setIndex(full.index);
+                light.setDrawRange(0, o.userData.near);
+                full.computeBoundingSphere();
+                light.boundingSphere = full.boundingSphere;
+                farParts.set(full, light);
+              }
               o.castShadow = o.receiveShadow = true;
             }
           });
@@ -117,18 +71,6 @@ export function loadModel(id: number) {
           shade.rotation.x = -Math.PI / 2;
           shade.position.y = 0.011;
           g.add(shade);
-          const badge = insignia(id);
-          top.geometry.computeBoundingBox();
-          for (const side of [-1, 1]) {
-            const tag = new T.Mesh(new T.PlaneGeometry(1.29, 0.65), badge);
-            tag.position.set(
-              side * (top.geometry.boundingBox!.max.x + 0.008),
-              0.56,
-              -0.075,
-            );
-            tag.rotation.y = (side * Math.PI) / 2;
-            top.add(tag);
-          }
           loaded.set(id, g);
           return g;
         })
@@ -166,9 +108,9 @@ export class View {
   quality = 2;
   shake = 0;
   strength = 0.6;
-  angle = 0.28;
-  radius = 12.8;
-  tilt = 3.02;
+  angle = 0.41;
+  radius = 14.4;
+  tilt = 3.68;
   private actors = new Map<string, T.Group>();
   private mist: T.Sprite[] = [];
   private particles: T.Sprite[] = [];
@@ -181,6 +123,55 @@ export class View {
     size: number;
     solid: boolean;
   }[] = [];
+  private sparks = new T.InstancedMesh(
+    new T.BoxGeometry(1, 1, 1),
+    new T.MeshBasicMaterial({ color: 0xffdd84, toneMapped: false }),
+    96,
+  );
+  private sparkTransform = new T.Object3D();
+  private streaks: {
+    p: T.Vector3;
+    v: T.Vector3;
+    life: number;
+    line: boolean;
+  }[] = [];
+  private glint(e: FX) {
+    for (let i = 0; i < 11 && this.streaks.length < 96; i++) {
+      const line = i === 0 && e.kind === "bounce";
+      const a =
+        (e.deflect ?? 0) +
+        (line ? 0 : (Math.random() - 0.5) * (e.kind === "block" ? 6.28 : 2.5));
+      const speed = line ? 69 : 5 + Math.random() * 16;
+      this.streaks.push({
+        p: new V(e.x, e.y, e.z),
+        v: new V(
+          Math.sin(a) * speed,
+          line ? 12 : Math.random() * 13 - 2,
+          Math.cos(a) * speed,
+        ),
+        life: line ? 0.31 : 0.1 + Math.random() * 0.24,
+        line,
+      });
+    }
+  }
+  private ageSparks(dt: number) {
+    const o = this.sparkTransform;
+    let n = 0;
+    for (const f of this.streaks) {
+      if ((f.life -= dt) <= 0 || f.p.y < 0) continue;
+      this.streaks[n] = f;
+      f.v.y -= dt * 23;
+      f.p.addScaledVector(f.v, dt);
+      o.position.copy(f.p);
+      o.lookAt(f.p.x + f.v.x, f.p.y + f.v.y, f.p.z + f.v.z);
+      const size = Math.min(1, f.life * 10) * (f.line ? 0.088 : 0.048);
+      o.scale.set(size, size, size * (f.line ? 44 : 10));
+      o.updateMatrix();
+      this.sparks.setMatrixAt(n++, o.matrix);
+    }
+    this.sparks.count = this.streaks.length = n;
+    if (n) this.sparks.instanceMatrix.needsUpdate = true;
+  }
   private tracers = new T.Group();
   private flash = new T.PointLight(0xff9c38, 0, 13);
   private kicked = new Map<string, number>();
@@ -250,7 +241,10 @@ export class View {
     this.rubble.count = 0;
     this.rubble.frustumCulled = false;
     this.rubble.receiveShadow = true;
-    this.scene.add(this.rubble, this.tracers, this.flash);
+    this.sparks.frustumCulled = false;
+    this.sparks.count = 0;
+    this.sparks.instanceMatrix.setUsage(T.DynamicDrawUsage);
+    this.scene.add(this.sparks, this.rubble, this.tracers, this.flash);
     this.renderer.toneMapping = T.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.04;
     this.renderer.shadowMap.autoUpdate = false;
@@ -295,6 +289,7 @@ export class View {
     for (const sprite of this.mist) sprite.visible = false;
     this.effects = [];
     this.tracers.clear();
+    this.streaks.length = this.sparks.count = 0;
     this.kicked.clear();
   }
   private recycle(obj: T.Sprite | T.Mesh) {
@@ -387,6 +382,13 @@ export class View {
     const { x, y, z, kind } = e,
       shot = kind === "shot",
       big = kind === "kill" || kind === "rack" || kind === "collapse";
+    if (kind === "bounce" || kind === "block") {
+      this.glint(e);
+      this.particle(x, y, z, 0xffde86, 2.3, 0.133, 1, 1);
+      this.particle(x, y, z, 0x948976, 1.7, 0.6, 1, 1.3);
+      if (e.target === id) this.shake = 0.046;
+      return;
+    }
     if (shot) {
       this.kicked.set(e.who, 0.43);
       if (e.who === id) this.shake = e.amount * 0.0031;
@@ -431,6 +433,7 @@ export class View {
     }
   }
   private age(dt: number) {
+    this.ageSparks(dt);
     this.effects = this.effects.filter((f) => {
       const { obj, v, solid } = f;
       if ((f.life -= dt) <= 0) {
@@ -486,6 +489,22 @@ export class View {
     }
     const top = g.getObjectByName("Crown")!,
       gun = g.getObjectByName("Recoil")!;
+    if (unit) {
+      const distance = this.camera.position.distanceToSquared(g.position);
+      const far =
+        distance >
+        (g.userData.far ? 45 ** 2 : 52 ** 2) * (44 / this.camera.fov) ** 2;
+      if (far !== g.userData.far) {
+        g.userData.far = far;
+        for (const name of ["Chassis", "Crown", "Recoil"]) {
+          const full = (loaded.get(model)!.getObjectByName(name) as T.Mesh)
+            .geometry;
+          (g.getObjectByName(name) as T.Mesh).geometry = far
+            ? (farParts.get(full) ?? full)
+            : full;
+        }
+      }
+    }
     const jump = Math.hypot(g.position.x - x, g.position.z - z) > 9;
     const k = jump ? 1 : 1 - Math.exp(-dt * 32);
     g.position.x += (x - g.position.x) * k;
@@ -613,21 +632,26 @@ export class View {
       cam.position.y += (Math.random() - 0.5) * this.shake * this.strength;
       cam.lookAt(anchor.addScaledVector(dir, sight ? 115 : 54));
     } else {
-      this.actor("preview", model, 0, 224, -2.77, -2.55, 0.045, dt);
+      this.actor("preview", model, 0, 224, -2.61, -2.83, 0.045, dt);
       const t = garage
         ? this.angle
         : 0.25 + Math.sin(performance.now() * 0.000137) * 0.089;
+      const long = [1, 2, 5].includes(model);
       const r =
-        (garage ? this.radius + 1 : 12.36) * Math.max(1, 1.63 / cam.aspect);
+        (garage ? this.radius + (long ? 1.8 : 1) : long ? 13.55 : 12.36) *
+        Math.max(1, 1.76 / cam.aspect);
+      const shift =
+        (garage ? (long ? 3.62 : 2.94) : long ? 2.62 : 2.11) *
+        (r / (garage ? 15.4 : 12.36));
       cam.position.set(
         r * Math.sin(t),
         garage ? this.tilt : 2.13,
         224 + r * Math.cos(t),
       );
       cam.lookAt(
-        -Math.cos(t) * (garage ? 2.46 : 2.11),
+        -Math.cos(t) * shift,
         garage ? 1.49 : 1.56,
-        224 + Math.sin(t) * (garage ? 2.46 : 2.11),
+        224 + Math.sin(t) * shift,
       );
       cam.fov = garage ? 36 : 34;
     }

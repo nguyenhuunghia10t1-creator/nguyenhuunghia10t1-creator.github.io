@@ -9,6 +9,7 @@ import {
   type Point,
   type Prop,
 } from "./catalog";
+import { contact, resolveArmor, type Contact } from "./armor";
 export type Mode = "solo" | "teams" | "rounds";
 export type Seat = {
   id: string;
@@ -58,6 +59,7 @@ export type Unit = Seat &
   };
 export type FX = Point & {
   kind: string;
+  deflect?: number;
   who: string;
   amount: number;
   target: string;
@@ -417,55 +419,95 @@ export class Game {
     }
     w.shots = w.shots.filter((b) => {
       const s = w.units.find((u) => u.id === b.who)!;
-      for (let i = 0; i < 10; i++) {
-        b.x += b.dx;
-        b.z += b.dz;
-        b.y += b.dy;
+      // One continuous sweep per shot. Walls and units compete for the earliest contact.
+      let limit = 10,
+        boundary = false,
+        obstacle: Prop | undefined,
+        hit: Contact | undefined;
+      const edge = (pos: number, speed: number, lo: number, hi: number) =>
+        speed ? ((speed > 0 ? hi : lo) - pos) / speed : Infinity;
+      const bounds = Math.min(
+        edge(b.x, b.dx, -310, 310),
+        edge(b.z, b.dz, -310, 310),
+        edge(b.y, b.dy, 0, 35),
+      );
+      if (bounds <= limit) {
+        limit = bounds;
+        boundary = true;
+      }
+      for (const p of map) {
+        const wX = p.w + 0.18,
+          wZ = p.d + 0.18;
         if (
-          b.y < 0 ||
-          b.y > 35 ||
-          Math.max(Math.abs(b.x), Math.abs(b.z)) > 310
-        ) {
-          this.fx("dust", b, b.who, 0, "", b.y);
-          return false;
-        }
-        const p = map.find(
-          (p) =>
-            b.y <= p.h && inside(p, b.x, b.z, 0.18) && !w.broken.includes(p.id),
+          Math.abs(p.x - b.x) > wX + limit ||
+          Math.abs(p.z - b.z) > wZ + limit ||
+          w.broken.includes(p.id)
+        )
+          continue;
+        const x1 = (p.x - wX - b.x) / (b.dx || 1e-10),
+          x2 = (p.x + wX - b.x) / (b.dx || 1e-10),
+          z1 = (p.z - wZ - b.z) / (b.dz || 1e-10),
+          z2 = (p.z + wZ - b.z) / (b.dz || 1e-10);
+        const at = Math.max(
+          0,
+          Math.min(x1, x2),
+          Math.min(z1, z2),
+          b.dy < 0 ? (p.h - b.y) / b.dy : 0,
         );
-        if (p) {
-          this.break(p, b.he ? 3 : 1);
-          this.fx("dust", b, b.who, 0, "", b.y);
-          return false;
-        }
-        const t = w.units.find(
-          (t) => t !== s && t.hp && b.y < 3.35 && dist(t, b) < 2.25,
-        );
-        if (t) {
-          const roll = Math.random(),
-            base = fleet[s.model].damage;
-          const bonus = b.he
-            ? "fire"
-            : b.y < 1.15
-              ? "track"
-              : roll < 0.2
-                ? "track"
-                : roll < 0.39
-                  ? "fire"
-                  : roll < 0.74
-                    ? "rack"
-                    : "";
-          const amount = Math.round(base * (b.he ? 0.72 : 1));
-          this.hurt(
-            t,
-            s,
-            amount,
-            bonus === "rack" && t.hp > amount ? "" : bonus,
-          );
-          return false;
+        if (
+          at > limit ||
+          at > Math.min(Math.max(x1, x2), Math.max(z1, z2)) ||
+          b.y + at * b.dy > p.h + 0.0001
+        )
+          continue;
+        obstacle = p;
+        limit = at;
+      }
+      for (const t of w.units) {
+        if (t === s || !t.hp) continue;
+        const c = contact(b, t, limit);
+        if (c && (!obstacle || c.at < limit)) {
+          hit = c;
+          limit = c.at;
         }
       }
-      return true;
+      b.x += b.dx * limit;
+      b.z += b.dz * limit;
+      b.y += b.dy * limit;
+      if (!hit) {
+        if (!obstacle && !boundary) return true;
+        if (obstacle) this.break(obstacle, b.he ? 3 : 1);
+        this.fx("dust", b, b.who, 0, "", b.y);
+        return false;
+      }
+      const t = hit.unit;
+      if (s.team === t.team || t.shield) return false;
+      const result = resolveArmor(hit, s.model, b.he, Math.random());
+      if (result !== "pierce") {
+        this.fx(result, b, s.id, 0, t.id, b.y);
+        if (result === "bounce") {
+          // Cosmetic only. Never create another live projectile.
+          this.events[this.events.length - 1].deflect = Math.atan2(
+            b.dx + 2 * hit.incidence * hit.nx,
+            b.dz + 2 * hit.incidence * hit.nz,
+          );
+        }
+        return false;
+      }
+      const roll = Math.random(),
+        base = fleet[s.model].damage;
+      const bonus = b.he
+        ? "fire"
+        : b.y < 1.15 || roll < 0.2
+          ? "track"
+          : roll < 0.39
+            ? "fire"
+            : roll < 0.74
+              ? "rack"
+              : "";
+      const amount = Math.round(base * (b.he ? 0.72 : 1));
+      this.hurt(t, s, amount, bonus === "rack" && t.hp > amount ? "" : bonus);
+      return false;
     });
     const alive = [0, 1].map((team) =>
       w.units.filter((u) => u.hp && u.team === team),

@@ -14,6 +14,20 @@ test("12 GLBs with separate animated parts", () => {
     const glb = JSON.parse(
       bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString(),
     );
+    let full = 0,
+      distant = 0;
+    for (const node of glb.nodes) {
+      const elements =
+        glb.accessors[glb.meshes[node.mesh].primitives[0].indices].count;
+      assert.equal(node.extras.near % 3, 0);
+      assert.ok(node.extras.near > 0 && node.extras.near <= elements);
+      full += elements;
+      distant += node.extras.near;
+    }
+    assert.ok(
+      distant <= full * 0.7,
+      "distant geometry should save at least 30%",
+    );
     assert.deepEqual(
       glb.nodes.map((n: { name: string }) => n.name),
       ["Chassis", "Crown", "Recoil"],

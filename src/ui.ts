@@ -1,3 +1,4 @@
+import { profiles } from "./armor";
 import { fleet, nations, stages } from "./catalog";
 import type { Seat, World, Mode } from "./game";
 export type Screen =
@@ -106,7 +107,7 @@ export function layout(
     '<footer><div class="row">' +
     btn("help", svg("help") + tr("Điều khiển", "Controls"), "ghost") +
     btn("credits", tr("Tác giả", "Credits"), "ghost") +
-    "</div><span>IRON DUSK　 /　 2.0</span></footer>";
+    "</div><span>IRON DUSK　 /　 2.1</span></footer>";
   const preview =
     '<aside class="preview"><small>' +
     flag(m.country) +
@@ -139,6 +140,8 @@ export function layout(
       fleet[i].damage,
       fleet[i].speed,
       fleet[i].cycle,
+      profiles[i].guard,
+      profiles[i].power,
     ];
     const bars = stats(model)
       .map(
@@ -149,9 +152,11 @@ export function layout(
             tr("Sát thương", "Damage"),
             tr("Tốc độ", "Speed"),
             tr("Nạp lại", "Reload"),
+            tr("Giáp", "Armor"),
+            tr("Sức xuyên", "Penetration"),
           ][i] +
           '</span><i style="--v:' +
-          (100 * v) / [200, 80, 22, 7][i] +
+          (100 * v) / [200, 80, 22, 7, 100, 100][i] +
           '%"></i><b>' +
           v +
           (i === 3 ? "s" : "") +
@@ -189,8 +194,10 @@ export function layout(
           '<select id="compare">' +
           models(compare) +
           "</select></label><small>" +
-          stats(compare).join("　 /　 ") +
-          "s</small>" +
+          stats(compare)
+            .map((v, i) => v + (i === 3 ? "s" : ""))
+            .join("  /  ") +
+          "</small>" +
           btn("solo", tr("Chọn xe và chơi", "Select and play"), "primary")
         : '<div class="spread"><small>' +
           tr("Đồng minh", "Allies") +
@@ -388,6 +395,13 @@ export function popup(kind: string, playing: boolean, online: boolean) {
             tr("Ống ngắm / Zoom", "Optics / Zoom"),
           ],
           ["1 / 2", tr("Đạn AP / HE phá vật cản", "AP / HE for obstacles")],
+          [
+            tr("Giáp", "Armor"),
+            tr(
+              "Chặn / nảy đạn ⟶ giữ nguyên máu",
+              "Block / ricochet ⟶ no HP lost",
+            ),
+          ],
           ["E", tr("Tạo màn khói", "Smoke screen")],
           ["Alt", tr("Nhìn tự do", "Free look")],
           ["M / Esc", tr("Tắt tiếng / Tùy chọn", "Mute / Options")],

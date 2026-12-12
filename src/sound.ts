@@ -91,6 +91,14 @@ export class Sound {
     if (e.kind === "shot") {
       this.play("shot", 1.3 * gain, 1.27 - e.amount * 0.007, pan);
       this.play("bang", 0.75 * gain, 0.85, pan);
+    } else if (e.kind === "bounce" || e.kind === "block") {
+      this.play(
+        "metal",
+        Math.max(gain, 0.24),
+        e.kind === "bounce" ? 1.73 : 0.54,
+        pan,
+      );
+      if (e.kind === "bounce") this.play("click", gain * 0.49, 1.31, pan);
     } else if (["kill", "rack", "collapse"].includes(e.kind))
       this.play("crash", gain, 0.72, pan);
     else if (e.kind !== "burn") this.play("metal", 0.71 * gain, 0.86, pan);
