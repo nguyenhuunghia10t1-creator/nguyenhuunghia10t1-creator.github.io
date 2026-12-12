@@ -53,12 +53,19 @@ try {
   await click(p, "garage");
   await click(p, "pick:5");
   await shot(p, "garage");
-  if (process.argv.includes("--fleet"))
-    for (let i = 0; i < 12; i++) {
+  await p.selectOption("#nation", "6");
+  assert.equal(await p.locator(".picker button").count(), 1);
+  await p.waitForSelector('[data-do="pick:14"].on');
+  const onlyNew = process.argv.includes("--expansion");
+  await p.selectOption("#nation", onlyNew ? "-2" : "-1");
+  assert.equal(await p.locator(".picker button").count(), onlyNew ? 12 : 24);
+  if (process.argv.includes("--fleet") || onlyNew)
+    for (let i = onlyNew ? 12 : 0; i < 24; i++) {
       await click(p, "pick:" + i);
       await p.waitForLoadState("networkidle");
       await shot(p, "tank" + i);
     }
+  await click(p, "pick:23");
   await click(p, "solo");
   await shot(p, "solo");
   await click(p, "start");
@@ -100,7 +107,18 @@ try {
     await Promise.all(
       [p, q].map((page) => page.waitForLoadState("networkidle")),
     );
-    await q.selectOption("#roomModel", "11");
+    await q.selectOption("#roomModel", "21");
+    await p.selectOption("#roomModel", "23");
+    for (const page of [p, q])
+      await page.waitForFunction(() => {
+        const names = Array.from(
+          document.querySelectorAll(".member span:nth-child(2)"),
+          (el) => el.textContent,
+        );
+        return (
+          names.includes("E 65 Zwilling") && names.includes("VK 168.01 (P)")
+        );
+      });
     await q.waitForTimeout(800);
     await click(q, "ready");
     await click(p, "ready");

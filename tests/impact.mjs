@@ -69,7 +69,7 @@ try {
     guest.once("open", r);
     guest.once("error", j);
   });
-  send({ type: "join", name: "Test B" });
+  send({ type: "join", roster: 24, name: "Test B" });
   await p.waitForFunction(
     () =>
       document.querySelectorAll(".member").length === 2 &&

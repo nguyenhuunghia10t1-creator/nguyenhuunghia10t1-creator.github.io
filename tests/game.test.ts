@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Game, solo, idle, obscured } from "../src/game";
@@ -7,15 +8,23 @@ const pair = () =>
   solo(0, 0, 0)
     .slice(0, 2)
     .map((s) => ({ ...s, bot: false }));
-test("12 GLBs with separate animated parts", () => {
+test("24 unique GLBs with separate animated parts", () => {
+  assert.equal(fleet.length, 24);
+  assert.equal(new Set(fleet.map((m) => m.name)).size, 24);
+  const seen = new Set<string>();
   for (const t of fleet) {
     const bytes = readFileSync("public/fleet/" + t.id + ".glb");
     assert.equal(bytes.readUInt32LE(8), bytes.length);
+    seen.add(createHash("sha256").update(bytes).digest("hex"));
     const glb = JSON.parse(
       bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString(),
     );
     let full = 0,
       distant = 0;
+    for (const acc of glb.accessors) {
+      for (const n of [...(acc.min ?? []), ...(acc.max ?? [])])
+        assert.ok(Number.isFinite(n));
+    }
     for (const node of glb.nodes) {
       const elements =
         glb.accessors[glb.meshes[node.mesh].primitives[0].indices].count;
@@ -33,6 +42,7 @@ test("12 GLBs with separate animated parts", () => {
       ["Chassis", "Crown", "Recoil"],
     );
   }
+  assert.equal(seen.size, 24);
 });
 test("all 5 stages, all vehicles and squad limits", () => {
   for (const m of fleet)

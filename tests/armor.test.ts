@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Game, solo } from "../src/game";
-import { contact, profiles, resolveArmor } from "../src/armor";
+import { contact, effectiveArmor, profiles, resolveArmor } from "../src/armor";
 import { map, fleet } from "../src/catalog";
 
 function scene(model = 6, enemy = 11, x = 0, y = 2.05, he = false) {
@@ -91,5 +91,53 @@ test("each vehicle can score and resist damage, both extremes of the roll tested
       "bounce",
     );
     assert.notEqual(resolveArmor(c, id, true, 0), "pierce");
+  }
+});
+test("rotating a hull changes effective points independently of crown yaw", () => {
+  const { b, shot } = scene(0, 0, 0, 1.43);
+  const head = contact(shot, b, 10)!;
+  assert.equal(head.turret, false);
+  const front = effectiveArmor(head);
+  assert.ok(front > profiles[0].guard);
+  shot.y = 2.05;
+  const turret = contact(shot, b, 10)!;
+  b.a += 0.43;
+  const fixedCrown = contact(shot, b, 10)!;
+  assert.ok(fixedCrown.turret && turret.turret);
+  assert.ok(Math.abs(effectiveArmor(fixedCrown) - effectiveArmor(turret)) <= 2);
+  shot.y = 1.43;
+  const turned = contact(shot, b, 10)!;
+  assert.ok(effectiveArmor(turned) > front);
+  assert.equal(resolveArmor(head, 0, false, 0.5), "pierce");
+  assert.notEqual(resolveArmor(turned, 0, false, 0.5), "pierce");
+  b.a -= 0.86;
+  assert.equal(effectiveArmor(contact(shot, b, 10)!), effectiveArmor(turned));
+});
+test("incline responds to vertical motion and reports points with impact events", () => {
+  const { b, g, shot } = scene(6, 13, 0, 1.22);
+  const c = contact(shot, b, 10)!;
+  assert.ok(c.ny > 0);
+  const up = contact({ ...shot, y: 1.22 - 0.08 * c.at, dy: 0.08 }, b, 10)!;
+  const down = contact({ ...shot, y: 1.22 + 0.08 * c.at, dy: -0.08 }, b, 10)!;
+  assert.ok(effectiveArmor(up) > effectiveArmor(down));
+  g.step();
+  const e = g.drain()[0];
+  assert.equal(e.armor, effectiveArmor(c));
+  assert.equal(e.crown, false);
+  assert.equal(e.amount, 0);
+});
+test("all models have a finite score at both heights on crossing shots", () => {
+  for (const m of fleet) {
+    const { b, shot } = scene(m.id, m.id);
+    const p = profiles[m.id];
+    for (let j = 0; j < 36; j++) {
+      b.a = (j * Math.PI) / 18;
+      b.yaw = -b.a;
+      for (const y of [1.37, p.deck + 0.31]) {
+        const hit = contact({ ...shot, y }, b, 10)!;
+        assert.ok(hit && Number.isFinite(effectiveArmor(hit)), m.name);
+        assert.ok(hit.at >= 0 && hit.at < 10);
+      }
+    }
   }
 });

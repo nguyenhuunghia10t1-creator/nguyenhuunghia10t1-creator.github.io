@@ -6,6 +6,18 @@ Game 3D cho trình duyệt máy tính có WebGL 2, dùng TypeScript, Vite, Three
 - [Chơi bản thử](https://verdefsoft.me/tank-war-beta/)
 - [Nguồn tài nguyên và giấy phép](public/CREDITS.txt)
 
+## Bản 2.2
+
+Gara có 24 xe của 7 quốc gia. Chọn **★ 12 xe mới** hoặc lọc theo quốc gia. Cả nhóm nên tải lại trang trước khi tạo phòng. Máy chủ duy trì giới hạn 12 xe cho phòng tạo từ tab cũ.
+
+- Liên Xô có IS-6 và IS-3. Ba Lan có 53TP Markowskiego. Mỹ có T32.
+- Đức có Tiger II, VK 45.02 (P) Ausf. A, Pz.Kpfw. 55, Löwe, E 75 TS, VK 168.01 (P) / Mauerbrecher, VK 75.01 (K) và E 65 Zwilling.
+- Mauerbrecher là tên thứ hai của một lựa chọn. E 65 Zwilling có hiệu ứng luân phiên giữa hai nòng, mỗi lượt bắn tạo một viên đạn. Tất cả xe mới là thiết kế riêng của trò chơi.
+
+**Giáp nghiêng** tính độc lập ở thân và tháp xe. Hướng xoay của phần trúng đạn, độ nghiêng bề mặt của mẫu xe và hướng va chạm làm thay đổi điểm giáp hiệu dụng. Giao diện hiện vị trí và điểm này khi trúng đạn. Mức thưởng được giới hạn để cân bằng game. Đơn vị là điểm trong game.
+
+`src/expansion.json` lưu thuộc tính và mô tả mỹ thuật của 12 xe bổ sung. `npm run models` tạo lại toàn bộ 24 file GLB. Chạy `node tests/smoke.mjs http://127.0.0.1:5192/ --expansion` để chụp riêng 12 xe mới. Cờ `--fleet` chụp cả 24 xe.
+
 ## Bản 2.1
 
 Gara hiển thị thêm điểm giáp và sức xuyên. Đây là chỉ số cân bằng riêng của trò chơi. Kết quả va chạm phụ thuộc vào cặp xe, hướng và góc tiếp xúc cùng độ biến thiên của mỗi lần bắn. Nếu bị chặn hoặc nảy đạn, cú chạm không trừ máu, không cộng điểm sát thương, không gây cháy hay đứt xích. Vệt nảy chỉ là hiệu ứng. Lửa từ lần trúng trước vẫn có thể gây sát thương. Cả hai chế độ online dùng chung luật với chơi đơn và nhận kết quả từ máy chủ.
@@ -49,7 +61,7 @@ npm run dev -- --host 127.0.0.1 --port 5192
 
 Chạy build phát hành trong phiên shell sạch để sử dụng địa chỉ Worker công khai mặc định. Khi có biến VITE_ROOMS, bản build sẽ dùng địa chỉ do biến đó chỉ định. Worker công khai chấp nhận origin https://verdefsoft.me. Máy chủ phát triển chấp nhận localhost và 127.0.0.1.
 
-- `npm run models` tạo lại 12 GLB từ thiết kế trong art/build.mjs. Các mẫu là minh họa cách điệu và chỉ số chỉ dùng cho trò chơi.
+- `npm run models` tạo lại 24 GLB từ thiết kế trong art/build.mjs. Các mẫu là minh họa cách điệu và chỉ số chỉ dùng cho trò chơi.
 - `npm test` kiểm tra quy tắc, model, màn chơi, trạng thái và kết quả.
 - `npm run build` kiểm tra kiểu và tạo dist.
 - `npm run smoke` dùng Chrome đã cài để kiểm tra luồng chơi đơn trên cổng 5192.

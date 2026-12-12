@@ -9,7 +9,7 @@ import {
   type Point,
   type Prop,
 } from "./catalog";
-import { contact, resolveArmor, type Contact } from "./armor";
+import { contact, effectiveArmor, resolveArmor, type Contact } from "./armor";
 export type Mode = "solo" | "teams" | "rounds";
 export type Seat = {
   id: string;
@@ -60,6 +60,8 @@ export type Unit = Seat &
 export type FX = Point & {
   kind: string;
   deflect?: number;
+  armor?: number;
+  crown?: boolean;
   who: string;
   amount: number;
   target: string;
@@ -226,7 +228,9 @@ export class Game {
     w.units.forEach((t) => this.spawn(t));
   }
   fx(kind: string, p: Point, who = "", amount = 0, target = "", y = 1.8) {
-    this.events.push({ kind, x: p.x, z: p.z, y, who, amount, target });
+    const event: FX = { kind, x: p.x, z: p.z, y, who, amount, target };
+    this.events.push(event);
+    return event;
   }
   break(p: Prop, force = 1) {
     if (
@@ -271,7 +275,7 @@ export class Game {
       if (this.w.mode === "teams") this.w.score[s.team]++;
       bonus = t.rack ? "rack" : "kill";
     }
-    this.fx(bonus || "hit", t, s.id, amount, t.id);
+    return this.fx(bonus || "hit", t, s.id, amount, t.id);
   }
   ai(t: Unit) {
     const w = this.w;
@@ -483,30 +487,41 @@ export class Game {
       const t = hit.unit;
       if (s.team === t.team || t.shield) return false;
       const result = resolveArmor(hit, s.model, b.he, Math.random());
+      let event: FX | undefined;
       if (result !== "pierce") {
-        this.fx(result, b, s.id, 0, t.id, b.y);
+        event = this.fx(result, b, s.id, 0, t.id, b.y);
         if (result === "bounce") {
-          // Cosmetic only. Never create another live projectile.
-          this.events[this.events.length - 1].deflect = Math.atan2(
-            b.dx + 2 * hit.incidence * hit.nx,
-            b.dz + 2 * hit.incidence * hit.nz,
+          const projection =
+            2 * (hit.nx * b.dx + hit.ny * b.dy + hit.nz * b.dz);
+          event.deflect = Math.atan2(
+            b.dx - projection * hit.nx,
+            b.dz - projection * hit.nz,
           );
         }
-        return false;
+      } else {
+        const roll = Math.random(),
+          base = fleet[s.model].damage;
+        const bonus = b.he
+          ? "fire"
+          : b.y < 1.15 || roll < 0.2
+            ? "track"
+            : roll < 0.39
+              ? "fire"
+              : roll < 0.74
+                ? "rack"
+                : "";
+        const amount = Math.round(base * (b.he ? 0.72 : 1));
+        event = this.hurt(
+          t,
+          s,
+          amount,
+          bonus === "rack" && t.hp > amount ? "" : bonus,
+        );
       }
-      const roll = Math.random(),
-        base = fleet[s.model].damage;
-      const bonus = b.he
-        ? "fire"
-        : b.y < 1.15 || roll < 0.2
-          ? "track"
-          : roll < 0.39
-            ? "fire"
-            : roll < 0.74
-              ? "rack"
-              : "";
-      const amount = Math.round(base * (b.he ? 0.72 : 1));
-      this.hurt(t, s, amount, bonus === "rack" && t.hp > amount ? "" : bonus);
+      if (event) {
+        event.armor = effectiveArmor(hit);
+        event.crown = hit.turret;
+      }
       return false;
     });
     const alive = [0, 1].map((team) =>

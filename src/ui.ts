@@ -1,5 +1,5 @@
 import { profiles } from "./armor";
-import { fleet, nations, stages } from "./catalog";
+import { fleet, nations, stages, shortName } from "./catalog";
 import type { Seat, World, Mode } from "./game";
 export type Screen =
   "home" | "garage" | "solo" | "online" | "room" | "result" | "play";
@@ -107,13 +107,15 @@ export function layout(
     '<footer><div class="row">' +
     btn("help", svg("help") + tr("Điều khiển", "Controls"), "ghost") +
     btn("credits", tr("Tác giả", "Credits"), "ghost") +
-    "</div><span>IRON DUSK　 /　 2.1</span></footer>";
+    "</div><span>IRON DUSK　 /　 2.2</span></footer>";
   const preview =
     '<aside class="preview"><small>' +
     flag(m.country) +
     "　 /　 " +
     String(model + 1).padStart(2, "0") +
-    ' — 12</small><div class="row">' +
+    " — " +
+    fleet.length +
+    '</small><div class="row">' +
     btn("prev", svg("prev"), "", tr("Xe trước", "Previous")) +
     "<strong>" +
     m.name +
@@ -152,7 +154,7 @@ export function layout(
             tr("Sát thương", "Damage"),
             tr("Tốc độ", "Speed"),
             tr("Nạp lại", "Reload"),
-            tr("Giáp", "Armor"),
+            tr("Giáp gốc", "Base armor"),
             tr("Sức xuyên", "Penetration"),
           ][i] +
           '</span><i style="--v:' +
@@ -167,20 +169,26 @@ export function layout(
       '<section class="sheet config">' +
       title(
         garage
-          ? tr("Bộ sưu tập / 12 xe", "Collection / 12 vehicles")
+          ? tr(
+              "Bộ sưu tập / " + fleet.length + " xe",
+              "Collection / " + fleet.length + " vehicles",
+            )
           : tr("Chiến dịch · Màn ", "Campaign · Stage ") + (stage + 1) + " / 5",
-        garage ? m.name : (stages[stage][+pref.en] as string),
+        garage ? shortName(model) : (stages[stage][+pref.en] as string),
       ) +
       '<select id="nation" aria-label="Country">' +
       opt(-1, tr("Tất cả quốc gia", "All nations"), nation === -1) +
+      opt(-2, tr("★ 12 xe mới", "★ 12 new vehicles"), nation === -2) +
       nations.map((n, i) => opt(i, flag(i), i === nation)).join("") +
       '</select><div class="picker">' +
       fleet
-        .filter((t) => nation === -1 || t.country === nation)
+        .filter((t) =>
+          nation === -2 ? t.id >= 12 : nation === -1 || t.country === nation,
+        )
         .map((t) =>
           btn(
             "pick:" + t.id,
-            "<em>" + nations[t.country][2] + "</em>" + t.name,
+            "<em>" + nations[t.country][2] + "</em>" + shortName(t.id),
             t.id === model ? "on" : "",
           ),
         )
@@ -262,7 +270,7 @@ export function layout(
               clean(u.name) +
               (u.id === id ? " •" : "") +
               "</span><span>" +
-              fleet[u.model].name +
+              shortName(u.model) +
               '</span><span class="ok">' +
               (u.offline ? "↻" : u.ready ? "✓" : "…") +
               "</span>" +
@@ -400,6 +408,13 @@ export function popup(kind: string, playing: boolean, online: boolean) {
             tr(
               "Chặn / nảy đạn ⟶ giữ nguyên máu",
               "Block / ricochet ⟶ no HP lost",
+            ),
+          ],
+          [
+            tr("Giáp nghiêng", "Slope"),
+            tr(
+              "Tăng điểm giáp hiệu dụng khi va chạm xiên",
+              "Angled impacts increase effective armor",
             ),
           ],
           ["E", tr("Tạo màn khói", "Smoke screen")],

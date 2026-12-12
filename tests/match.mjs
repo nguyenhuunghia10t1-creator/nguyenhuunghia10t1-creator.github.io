@@ -17,7 +17,9 @@ async function join(code = "new") {
       this.ws.send(JSON.stringify(data));
     },
   };
-  c.ws.on("open", () => c.send({ type: "join", name: "QA " + clients.length }));
+  c.ws.on("open", () =>
+    c.send({ type: "join", roster: 24, name: "QA " + clients.length }),
+  );
   c.ws.on("message", (m) => {
     const p = JSON.parse(m);
     c[p.type] = p;

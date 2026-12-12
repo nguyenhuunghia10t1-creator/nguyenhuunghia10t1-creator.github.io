@@ -396,8 +396,13 @@ export class View {
         tip = group?.getObjectByName("Recoil") as T.Mesh;
       if (tip) {
         if (!tip.geometry.boundingBox) tip.geometry.computeBoundingBox();
+        let port = 0;
+        if (group?.userData.model === 23) {
+          group.userData.left = !group.userData.left;
+          port = group.userData.left ? 0.39 : -0.39;
+        }
         const p = tip.localToWorld(
-          new V(0, 0, tip.geometry.boundingBox!.min.z),
+          new V(port, 0, tip.geometry.boundingBox!.min.z),
         );
         this.flash.position.copy(p);
         this.flash.intensity = 190;
@@ -636,7 +641,7 @@ export class View {
       const t = garage
         ? this.angle
         : 0.25 + Math.sin(performance.now() * 0.000137) * 0.089;
-      const long = [1, 2, 5].includes(model);
+      const long = model >= 12 || [1, 2, 5].includes(model);
       const r =
         (garage ? this.radius + (long ? 1.8 : 1) : long ? 13.55 : 12.36) *
         Math.max(1, 1.76 / cam.aspect);

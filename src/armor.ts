@@ -1,5 +1,12 @@
 import type { Unit, World } from "./game";
 import { clamp } from "./catalog";
+import expansion from "./expansion.json";
+const tilt = [
+  0.75, 0.66, 0.15, 0.28, 0.84, 0.65, 0.51, 0.44, 0.39, 0.14, 0.08, 0.17,
+];
+const domes = [
+  0.23, 0.21, 0.06, 0.13, 0.24, 0.21, 0.11, 0.12, 0.28, 0.29, 0.04, 0.08,
+];
 
 // Arcade points and silhouette sizes in game space. Keep in roster order.
 export const profiles = [
@@ -16,7 +23,18 @@ export const profiles = [
   [71, 73, 6.5, 2.08, 0.99, -0.6, 3.14],
   [48, 62, 6.27, 1.63, 1.23, -0.21, 2.57],
   [74, 72, 7.45, 1.79, 1.3, 0, 2.76],
-].map(([guard, power, length, deck, width, offset, roof]) => ({
+  ...expansion.map((m) => [
+    m.guard,
+    m.power,
+    m.length,
+    m.deck,
+    m.width,
+    m.offset,
+    m.deck + m.height,
+  ]),
+].map(([guard, power, length, deck, width, offset, roof], i) => ({
+  hullTilt: (tilt[i] ?? expansion[i - 12].slope) * 0.47,
+  crownTilt: domes[i] ?? expansion[i - 12].crownTilt,
   guard,
   power,
   length,
@@ -32,6 +50,7 @@ export type Contact = {
   at: number;
   nx: number;
   nz: number;
+  ny: number;
   incidence: number;
   face: number;
   turret: boolean;
@@ -50,66 +69,147 @@ export function contact(
     sin = Math.sin(unit.a),
     cos = Math.cos(unit.a);
   let best: Contact | undefined;
-  for (let i = 0; i < 2; i++) {
-    const low = i ? p.deck : 0,
-      high = i ? p.roof : p.deck;
-    if (
-      Math.min(b.y, b.y + b.dy * limit) > high ||
-      Math.max(b.y, b.y + b.dy * limit) < low
-    )
-      continue;
-    const u = i ? Math.sin(unit.yaw) : sin,
-      v = i ? Math.cos(unit.yaw) : cos,
-      x = b.x - unit.x + (i ? sin * p.offset : 0),
-      z = b.z - unit.z - (i ? cos * p.offset : 0),
-      w = i ? p.width : 1.74,
-      l = i ? p.width * 1.16 : p.length * 0.5;
-    const X = (x * v + z * u) / w,
-      Z = (z * v - x * u) / l,
-      dx = (b.dx * v + b.dz * u) / w,
-      dz = (b.dz * v - b.dx * u) / l,
-      a = dx * dx + dz * dz,
-      h = dx * X + dz * Z,
-      disc = h * h - a * (X * X + Z * Z - 1);
-    if (disc < 0) continue;
-    const root = Math.sqrt(disc),
-      enter = (-h - root) / a,
-      exit = (-h + root) / a;
-    const y0 = b.dy ? (low - b.y) / b.dy : -Infinity,
-      y1 = b.dy ? (high - b.y) / b.dy : Infinity;
-    const at = Math.max(0, enter, Math.min(y0, y1));
-    if (at > Math.min(exit, limit, Math.max(y0, y1)) || (best && at >= best.at))
-      continue;
-    const cap = at > enter + 1e-6;
-    const rx = (X + dx * at) / w,
-      rz = (Z + dz * at) / l,
-      r = Math.hypot(rx, rz) || 1;
-    const nx = cap ? -b.dx : (rx * v - rz * u) / r,
-      nz = cap ? -b.dz : (rx * u + rz * v) / r;
+  const speed = Math.hypot(b.dx, b.dz, b.dy);
+  // The hull uses sloping game panels. An ellipse alone would give a false
+  // side contact as soon as a player rotates the hull under a stationary turret.
+  const x = b.x - unit.x,
+    z = b.z - unit.z;
+  const X = x * cos + z * sin,
+    Z = z * cos - x * sin;
+  const dx = b.dx * cos + b.dz * sin,
+    dz = b.dz * cos - b.dx * sin;
+  function record(
+    at: number,
+    nx: number,
+    ny: number,
+    nz: number,
+    face: number,
+    turret: boolean,
+  ) {
+    if (at < 0 || at > limit || (best && best.at <= at)) return;
+    const mag = Math.hypot(nx, ny, nz);
+    nx /= mag;
+    ny /= mag;
+    nz /= mag;
     best = {
       unit,
       at,
       nx,
+      ny,
       nz,
-      incidence: cap ? 1 : clamp(-(nx * b.dx + nz * b.dz), 0, 1),
-      face: cap ? 0 : -rz / r,
-      turret: !!i,
+      face,
+      turret,
+      incidence: clamp(-(nx * b.dx + ny * b.dy + nz * b.dz) / speed, 0, 1),
     };
+  }
+  if (Math.min(b.y, b.y + b.dy * limit) <= p.deck) {
+    let enter = -Infinity,
+      exit = limit,
+      rx = 0,
+      ry = 0,
+      rz = 0;
+    function clip(a: number, h: number, c: number, edge: number) {
+      const gap = edge - (a * X + h * b.y + c * Z),
+        rate = a * dx + h * b.dy + c * dz;
+      if (Math.abs(rate) < 1e-9) {
+        if (gap < 0) exit = -Infinity;
+        return;
+      }
+      const t = gap / rate;
+      if (rate > 0) exit = Math.min(exit, t);
+      else if (t > enter) {
+        enter = t;
+        rx = a;
+        ry = h;
+        rz = c;
+      }
+    }
+    const l = p.length / 2,
+      front = p.hullTilt,
+      side = front * 0.32;
+    clip(0, 1, 0, p.deck);
+    clip(0, -1, 0, 0);
+    clip(0, 0, -1, l);
+    clip(0, front, -1, l + front * 0.88);
+    clip(0, 0.08, 1, l);
+    for (const s of [-1, 1]) {
+      clip(s, 0, 0, 1.74);
+      clip(s, side, 0, 1.74 + side * 0.98);
+      for (const f of [-1, 1]) clip(s, 0.04, f, l + 1.31);
+    }
+    if (exit >= Math.max(0, enter))
+      record(
+        Math.max(0, enter),
+        rx * cos - rz * sin,
+        ry,
+        rx * sin + rz * cos,
+        -rz,
+        false,
+      );
+  }
+  // Turret pivots independently. Only the local surface tilt follows the crown.
+  if (
+    Math.max(b.y, b.y + b.dy * limit) >= p.deck &&
+    Math.min(b.y, b.y + b.dy * limit) <= p.roof
+  ) {
+    const u = Math.sin(unit.yaw),
+      v = Math.cos(unit.yaw),
+      tx = x + sin * p.offset,
+      tz = z - cos * p.offset,
+      w = p.width,
+      l = w * 1.16,
+      a = (tx * v + tz * u) / w,
+      c = (tz * v - tx * u) / l,
+      da = (b.dx * v + b.dz * u) / w,
+      dc = (b.dz * v - b.dx * u) / l,
+      d = da * da + dc * dc,
+      h = da * a + dc * c,
+      disc = h * h - d * (a * a + c * c - 1);
+    if (disc >= 0) {
+      const root = Math.sqrt(disc),
+        enter = (-h - root) / d,
+        exit = (-h + root) / d,
+        y0 = b.dy ? (p.deck - b.y) / b.dy : -Infinity,
+        y1 = b.dy ? (p.roof - b.y) / b.dy : Infinity,
+        at = Math.max(0, enter, Math.min(y0, y1));
+      if (at <= Math.min(exit, limit, Math.max(y0, y1))) {
+        if (at > enter + 1e-6 && b.dy)
+          record(at, 0, -Math.sign(b.dy), 0, 0, true);
+        else {
+          const rx = (a + da * at) / w,
+            rz = (c + dc * at) / l,
+            r = Math.hypot(rx, rz) || 1;
+          record(
+            at,
+            (rx * v - rz * u) / r,
+            p.crownTilt,
+            (rx * u + rz * v) / r,
+            -rz / r,
+            true,
+          );
+        }
+      }
+    }
   }
   return best;
 }
 
+// Bounded arcade modifier in points. Front, flank and rear have separate bases.
+export function effectiveArmor(hit: Contact) {
+  const guard = profiles[hit.unit.model].guard;
+  const base = guard * (0.82 + 0.18 * hit.face);
+  const angleBonus = 1 + Math.min(0.95, (1 - hit.incidence) * 1.42);
+  return Math.round(base * angleBonus);
+}
 export function resolveArmor(
   hit: Contact,
   model: number,
   he: boolean,
   roll: number,
 ) {
-  const guard = profiles[hit.unit.model].guard,
-    power = profiles[model].power;
+  const power = profiles[model].power;
   if (!he && hit.incidence < 0.48) return "bounce";
-  const resistance =
-    guard * (0.82 + 0.18 * hit.face) + (1 - hit.incidence) * 29;
+  const resistance = effectiveArmor(hit);
   const score = power + (roll - 0.5) * 20 - (he ? 10 : 0);
   return score >= resistance
     ? "pierce"

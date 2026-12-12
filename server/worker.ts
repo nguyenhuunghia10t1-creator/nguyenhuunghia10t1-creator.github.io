@@ -64,6 +64,8 @@ export class Room {
   private users: Seat[] = [];
   private keys = new Map<string, string>();
   private away = new Map<string, number>();
+  // Protect open 2.1 tabs from receiving vehicle IDs their renderer cannot load.
+  private roster = 12;
   private host = "";
   private room = "";
   private mode: Mode = "teams";
@@ -189,6 +191,13 @@ export class Room {
       this.users.filter((u) => u.team === team).length;
     if (!c.id) {
       if (p.type !== "join") return;
+      const supported = p.roster === fleet.length ? fleet.length : 12;
+      if (!this.users.length) this.roster = supported;
+      if (supported < this.roster) {
+        error("update");
+        c.ws.close(1000, "refresh");
+        return;
+      }
       let s = this.users.find(
         (u) => u.offline && this.keys.get(u.id) === p.token && !!p.token,
       );
@@ -275,6 +284,7 @@ export class Room {
       typeof p.model === "number" &&
       fleet[p.model]
     ) {
+      if (p.model >= this.roster) return error("update");
       s.model = p.model;
       s.ready = false;
     } else if (p.type === "ready") s.ready = !s.ready;
@@ -285,7 +295,7 @@ export class Room {
           bot: true,
           ready: true,
           name: "BOT " + (1 + count(team)),
-          model: Math.floor(Math.random() * fleet.length),
+          model: Math.floor(Math.random() * this.roster),
           team,
         });
       else if (p.type === "kick" && typeof p.id === "string" && p.id !== s.id) {

@@ -1,3 +1,4 @@
+import expansion from "./expansion.json";
 export const nations = [
   ["Liên Xô", "Soviet Union", "SU"],
   ["Đức", "Germany", "DE"],
@@ -5,6 +6,7 @@ export const nations = [
   ["Nhật Bản", "Japan", "JP"],
   ["Pháp", "France", "FR"],
   ["Anh", "Britain", "GB"],
+  ["Ba Lan", "Poland", "PL"],
 ];
 export const fleet = [
   ["T-34-85", 125, 17, 32, 2.7],
@@ -19,15 +21,17 @@ export const fleet = [
   ["Char B1 bis", 185, 10, 48, 4.6],
   ["Cromwell", 110, 21, 29, 2.4],
   ["Churchill VII", 195, 9, 43, 4.2],
+  ...expansion.map((m) => [m.name, m.hp, m.speed, m.damage, m.cycle]),
 ].map(([name, hp, speed, damage, cycle], id) => ({
   id,
   name: String(name),
-  country: Math.floor(id / 2),
+  country: expansion[id - 12]?.country ?? Math.floor(id / 2),
   hp: +hp,
   speed: +speed,
   damage: +damage,
   cycle: +cycle,
 }));
+export const shortName = (id: number) => fleet[id].name.split(" / ")[0];
 export const stages = [
   ["Bình minh", "First light", [3, 3]],
   ["Ngã tư", "Crossroads", [3, 3, 3]],

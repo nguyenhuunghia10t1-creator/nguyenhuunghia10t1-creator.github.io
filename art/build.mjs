@@ -5,6 +5,10 @@ import { Document, NodeIO } from "@gltf-transform/core";
 import { weld } from "@gltf-transform/functions";
 import { bake } from "./bake.mjs";
 import fs from "node:fs";
+import { addBody, addCrown, outlineFor } from "./expansion.mjs";
+const extra = JSON.parse(
+  fs.readFileSync(new URL("../src/expansion.json", import.meta.url)),
+);
 fs.mkdirSync("public/fleet", { recursive: true });
 // paint, secondary, wheel count, body height, length, roof width, cupola style, profile, gun length, equipment
 const designs = [
@@ -20,12 +24,25 @@ const designs = [
   [0x797548, 0x605937, 12, 2.08, 6.5, 0.99, "cast", 1.06, 2.64, "wrap"],
   [0x697257, 0x4c5046, 5, 1.63, 6.27, 1.23, "square", 0.94, 4.18, "box"],
   [0x536350, 0x676846, 11, 1.79, 7.45, 1.3, "square", 0.97, 4.35, "wrap"],
+  ...extra.map((m) => [
+    parseInt(m.paint, 16),
+    parseInt(m.tone, 16),
+    m.wheels,
+    m.deck,
+    m.length,
+    m.width,
+    m.shape,
+    m.height,
+    m.reach,
+    m.kit,
+  ]),
 ];
 const tau = Math.PI * 2;
 for (const [
   id,
   [paint, tone, N, H, L, W, shape, A, G, kit],
 ] of designs.entries()) {
+  const spec = extra[id - 12];
   const doc = new Document(),
     buf = doc.createBuffer(),
     scene = doc.createScene(),
@@ -58,7 +75,9 @@ for (const [
       n = g.attributes.normal,
       col = new T.Color(c);
     const code =
-      c === paint || c === tone ? (id + 1 + (marking ? 12 : 0)) * 16 : 0;
+      c === paint || c === tone
+        ? (id + 1 + (marking ? 12 : 0) + (spec ? 12 : 0)) * 16
+        : 0;
     let side = false,
       horizontal = false;
     for (let i = 0; i < p.count; i++) {
@@ -189,13 +208,15 @@ for (const [
   const wrap = kit === "wrap",
     long = L / 2,
     b = wrap ? H - 0.17 : 1.15;
-  const slope = [
-    0.75, 0.66, 0.15, 0.28, 0.84, 0.65, 0.51, 0.44, 0.39, 0.14, 0.08, 0.17,
-  ][id];
+  const slope =
+    spec?.slope ??
+    [0.75, 0.66, 0.15, 0.28, 0.84, 0.65, 0.51, 0.44, 0.39, 0.14, 0.08, 0.17][
+      id
+    ];
   box(0, 0.8, 0, 2.16, 0.94, L - 0.8, tone, 0.14);
-  const shoulder = [
-    1.1, 1.19, 1.52, 1.34, 1.37, 1.46, 1.21, 1.26, 1.13, 1.09, 1.4, 1.1,
-  ][id];
+  const shoulder =
+    spec?.shoulder ??
+    [1.1, 1.19, 1.52, 1.34, 1.37, 1.46, 1.21, 1.26, 1.13, 1.09, 1.4, 1.1][id];
   const front = long - 0.17 - slope,
     back = long - 0.25;
   const stepped = [2, 3, 6, 7, 9, 10, 11].includes(id);
@@ -602,11 +623,14 @@ for (const [
     for (let i = -2; i <= 2; i++)
       for (const sx of [-0.125, 0.125])
         box(i * 0.44 + sx, H + 0.23, long - 0.62, 0.052, 0.527, 0.611, tone);
+  if (spec) addBody({ id, box, cyl, rail, H, L, paint, tone, iron, rim, dark });
   part("Chassis");
   turret = true;
-  const offset = [
-    -0.43, -0.27, 0, -0.24, -0.31, -0.12, -0.22, -0.36, -0.22, -0.6, -0.21, 0,
-  ][id];
+  const offset =
+    spec?.offset ??
+    [-0.43, -0.27, 0, -0.24, -0.31, -0.12, -0.22, -0.36, -0.22, -0.6, -0.21, 0][
+      id
+    ];
   cyl(0, 0.043, 0, W * 0.84, 0.17, dark, "y", 32);
   const form =
     shape === "cast"
@@ -625,6 +649,7 @@ for (const [
           [1, 0.84, 1.19, 0.17],
         ];
   const outline =
+    outlineFor(id) ||
     [
       [
         [0.06, 0.71, 1.2, 0.12],
@@ -692,7 +717,8 @@ for (const [
         [0.99, 0.89, 1.21, 0.04],
         [1, 0.81, 1.1, 0.04],
       ],
-    ][id] || form;
+    ][id] ||
+    form;
   marking = true;
   shell(
     outline.map(([y, w, l, z]) => [
@@ -700,7 +726,8 @@ for (const [
       W * w,
       (l * W) / 1.25,
       z,
-      [0.08, 0.04, 0, 0.03, -0.08, -0.076, 0, 0.07, 0, 0, 0, 0][id],
+      spec?.taper ??
+        [0.08, 0.04, 0, 0.03, -0.08, -0.076, 0, 0.07, 0, 0, 0, 0][id],
     ]),
     shape === "cast"
       ? 40
@@ -757,7 +784,7 @@ for (const [
         iron,
       );
     }
-    if (shape === "square" || shape === "facet") {
+    if (!spec && (shape === "square" || shape === "facet")) {
       for (const z of [-0.852, 0.814])
         for (let j = 0; j < 5; j++)
           cyl(
@@ -775,9 +802,11 @@ for (const [
     box(0.518 * s, A + 0.04, -0.396, 0.233, 0.137, 0.161, tone, 0.018);
     box(0.518 * s, A + 0.049, -0.479, 0.19, 0.067, 0.013, 0x152325);
   }
-  const mx = [
-    1.23, 1.66, 2.29, 1.21, 1.47, 1.83, 0.86, 1.19, 0.78, 0.82, 1.11, 1.46,
-  ][id];
+  const mx =
+    spec?.mask ??
+    [1.23, 1.66, 2.29, 1.21, 1.47, 1.83, 0.86, 1.19, 0.78, 0.82, 1.11, 1.46][
+      id
+    ];
   box(0, A * 0.52, -W * 0.915, mx, 0.71, 0.438, paint, 0.102);
   for (const side of [-1, 1])
     for (const h of [-0.198, 0.198])
@@ -844,7 +873,7 @@ for (const [
       box(s * 0.539, A * 0.48, 1.752, 0.077, 0.495, 0.102, tone);
       box(s * 0.539, A * 0.603, 1.81, 0.089, 0.118, 0.061, iron);
     }
-    if (kit === "box" || kit === "skirts")
+    if (!spec && (kit === "box" || kit === "skirts"))
       box(s * W * 0.851, A * 0.54, 1.01, 0.35, 0.55, 0.79, tone, 0.064);
     if (kit === "packs") {
       cyl(s * W, A * 0.31, 0.48, 0.136, 1.19, cloth, "z");
@@ -867,16 +896,19 @@ for (const [
       iron,
     );
   }
+  if (spec)
+    addCrown({ id, box, cyl, rail, A, W, paint, tone, iron, dark, cloth });
   part("Crown", 0, H, offset);
   function barrel(start, end, r, color, tip = r) {
-    cyl(0, 0, -(start + end) / 2, r, end - start, color, "z", 24, tip);
+    for (const x of id === 23 ? [-0.39, 0.39] : [0])
+      cyl(x, 0, -(start + end) / 2, r, end - start, color, "z", 24, tip);
   }
   barrel(-0.16, 0.47, 0.302, paint, 0.213);
   barrel(0.43, G - W, 0.121, paint, 0.081);
   barrel(0.32, 0.41, 0.255, tone);
   barrel(0.47, 0.59, 0.152, iron);
   const end = G - W;
-  if ([1, 2, 3, 5, 7].includes(id)) {
+  if ([1, 2, 3, 5, 7, 12, 13, 14, 16, 17, 19, 20, 21, 22].includes(id)) {
     barrel(end - 0.45, end, 0.183, iron);
     barrel(end - 0.51, end - 0.43, 0.151, tone);
     for (const s of [-1, 1])

@@ -30,7 +30,7 @@ async function connect(room = "new", token) {
     c.ws.once("open", resolve);
     c.ws.once("error", reject);
   });
-  c.send({ type: "join", name: "Test " + all.length, token });
+  c.send({ type: "join", name: "Test " + all.length, token, roster: 24 });
   all.push(c);
   return c;
 }
@@ -105,6 +105,11 @@ try {
   const first = await a.get("welcome");
   const b = await connect(first.room);
   await b.get("welcome");
+  for (let model = 12; model < 24; model++) {
+    a.send({ type: "pick", model });
+    await a.get("lobby", (m) => m.users[0].model === model);
+  }
+  console.log("PASS room selection for all 12 additions");
   a.send({ type: "pick", model: 6 });
   b.send({ type: "pick", model: 11 });
   await a.get(
@@ -127,12 +132,33 @@ try {
     );
     assert.deepEqual(left, right);
     const hit = left.events.find((e) => e.kind === kind);
+    assert.ok(Number.isInteger(hit.armor) && hit.crown === true);
     assert.equal(hit.amount, 0);
     assert.equal(left.w.units[1].hp, initial.units[1].hp);
     assert.equal(left.w.units[0].damage, 0);
     if (kind === "bounce") assert.ok(Number.isFinite(hit.deflect));
     console.log("PASS", kind, "both clients agree, HP", left.w.units[1].hp);
   }
+  const scores = [];
+  for (let i = 0; i < 2; i++) {
+    if (i) {
+      b.send({ type: "input", turn: 1, yaw: Math.PI });
+      await new Promise((r) => setTimeout(r, 365));
+      b.send({ type: "input", turn: 0, yaw: Math.PI });
+    }
+    a.send({ type: "input", yaw: 0, fire: true, pitch: -0.0015 });
+    const [left, right] = await Promise.all(
+      [a, b].map((c) =>
+        c.get("world", (m) => m.events.some((e) => e.crown === false)),
+      ),
+    );
+    assert.deepEqual(left, right);
+    const impact = left.events.find((e) => e.crown === false);
+    assert.equal(impact.amount, 0);
+    scores.push(impact.armor);
+  }
+  assert.ok(scores[1] > scores[0]);
+  console.log("PASS effective armor, straight and turned", scores);
   for (const c of [a, b]) c.send({ type: "leave" });
 } finally {
   for (const c of all) c.ws.close();

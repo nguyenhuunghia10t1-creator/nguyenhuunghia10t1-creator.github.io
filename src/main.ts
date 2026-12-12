@@ -86,6 +86,8 @@ function render() {
   document.body.className = screen;
   if (screen !== "play") {
     panel.innerHTML = layout(screen, audio.muted, id, lobby, world);
+    const selected = panel.querySelector<HTMLElement>(".picker .on");
+    if (selected) selected.scrollIntoView({ block: "nearest" });
     loadModel(pref.model).catch(fail);
   }
 }
@@ -138,6 +140,10 @@ function send(p: object) {
   if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(p));
 }
 const errors: Record<string, [string, string]> = {
+  update: [
+    "Cả nhóm cần tải lại game rồi tạo phòng mới để chọn xe mới.",
+    "Everyone must reload and create a new room for the expanded roster.",
+  ],
   missing: ["Không tìm thấy phòng", "Room not found"],
   full: ["Phòng hoặc đội đã đầy", "Room or team full"],
   ready: [
@@ -161,7 +167,8 @@ function connect(code: string, token?: string) {
     if (!welcomed) ws.close();
   }, 7500);
   ws.onopen = () => {
-    if (seq === connection) send({ type: "join", name: pref.name, token });
+    if (seq === connection)
+      send({ type: "join", name: pref.name, token, roster: fleet.length });
   };
   ws.onmessage = (e) => {
     if (seq !== connection) return;
@@ -270,7 +277,8 @@ async function start() {
   }
 }
 function choose(value: number) {
-  pref.model = (value + 12) % 12;
+  pref.model = (value + fleet.length) % fleet.length;
+  if (pref.nation === -2 && pref.model < 12) pref.nation = -1;
   if (pref.nation >= 0) pref.nation = fleet[pref.model].country;
   render();
 }
@@ -313,7 +321,17 @@ async function action(cmd: string) {
       break;
     case "next":
     case "prev":
-      choose(pref.model + (a === "next" ? 1 : -1));
+      {
+        const rows = fleet.filter((m) =>
+          pref.nation === -2
+            ? m.id >= 12
+            : pref.nation === -1 || pref.nation === m.country,
+        );
+        const i = rows.findIndex((m) => m.id === pref.model);
+        choose(
+          rows[(i + (a === "next" ? 1 : -1) + rows.length) % rows.length].id,
+        );
+      }
       break;
     case "pick":
       choose(+arg);
@@ -430,7 +448,8 @@ document.addEventListener("input", (e) => {
       break;
     case "nation":
       pref.nation = +v;
-      if (+v !== -1) pref.model = +v * 2;
+      if (+v === -2) pref.model = 12;
+      else if (+v >= 0) pref.model = fleet.find((t) => t.country === +v)!.id;
       render();
       break;
     case "compare":

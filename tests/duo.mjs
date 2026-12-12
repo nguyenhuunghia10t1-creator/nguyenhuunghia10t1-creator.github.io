@@ -42,6 +42,12 @@ try {
   await p.fill("#name", "Driver");
   await click("create");
   const room = await p.innerText(".room .code");
+  await p.selectOption("#roomModel", "13");
+  await p.waitForFunction(
+    () =>
+      document.querySelector(".member span:nth-child(2)")?.textContent ===
+      "IS-3",
+  );
   let prev = 0,
     latest;
   guest = new WebSocket(endpoint + room, { origin: "https://verdefsoft.me" });
@@ -60,7 +66,7 @@ try {
     guest.once("open", r);
     guest.once("error", j);
   });
-  send({ type: "join", name: "Driver B" });
+  send({ type: "join", roster: 24, name: "Driver B" });
   await p.waitForFunction(
     () => document.querySelectorAll(".member").length === 2,
   );
@@ -71,6 +77,12 @@ try {
       i + 3,
     );
   }
+  send({ type: "pick", model: 23 });
+  await p.waitForFunction(() =>
+    [...document.querySelectorAll(".member span:nth-child(2)")].some(
+      (el) => el.textContent === "E 65 Zwilling",
+    ),
+  );
   send({ type: "ready" });
   await p.waitForLoadState("networkidle");
   await click("ready");
@@ -152,6 +164,10 @@ try {
     latest?.units.filter((t) => t.bot).length,
   );
   assert.equal(latest.units.filter((t) => t.bot).length, 6);
+  assert.deepEqual(
+    latest.units.filter((t) => !t.bot).map((t) => t.model),
+    [13, 23],
+  );
   assert.deepEqual(errors, []);
 } finally {
   clearInterval(interval);

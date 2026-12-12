@@ -1,4 +1,4 @@
-import { fleet, map, dist } from "./catalog";
+import { fleet, map, dist, shortName } from "./catalog";
 import { visible, type FX, type World, type Unit } from "./game";
 import type { View } from "./view";
 export type Translate = (vi: string, en: string) => string;
@@ -40,6 +40,7 @@ function dot(x: number, y: number, r: number, c: string, stroke = false) {
 const labels: Record<string, [string, string]> = {
   bounce: ["NẢY ĐẠN", "RICOCHET"],
   block: ["KHÔNG XUYÊN", "NO PENETRATION"],
+  breached: ["XUYÊN GIÁP", "PENETRATED"],
   saved: ["GIÁP ĐÃ CHẶN", "ARMOR BLOCKED"],
   deflected: ["ĐÃ ĐẨY LỆCH ĐẠN", "DEFLECTED"],
   track: ["ĐỨT XÍCH", "TRACKED"],
@@ -54,10 +55,14 @@ export class HUD {
   event(e: FX, id: string) {
     if (e.who === id && labels[e.kind])
       this.hits.push({ ...e, born: performance.now() });
-    else if (e.target === id && (e.kind === "block" || e.kind === "bounce"))
+    else if (e.target === id && e.armor)
       this.hits.push({
         ...e,
-        kind: e.kind === "block" ? "saved" : "deflected",
+        kind: e.amount
+          ? "breached"
+          : e.kind === "block"
+            ? "saved"
+            : "deflected",
         born: performance.now(),
       });
   }
@@ -125,13 +130,20 @@ export class HUD {
       if (u === t) continue;
       const pt = v.project(u.x, 4.3, u.z);
       if (!pt.visible) continue;
-      text(u.name + "  ·  " + fleet[u.model].name, pt.x, pt.y - 12, 12, c);
+      text(u.name + "  ·  " + shortName(u.model), pt.x, pt.y - 12, 12, c);
       rect(pt.x - 31, pt.y - 6, 62, 5);
       rect(pt.x - 30, pt.y - 5, (60 * u.hp) / fleet[u.model].hp, 3, c);
     }
     const k = fleet[t.model];
     rect(24, H - 122, 269, 96);
-    text(k.name, 41, H - 94, 19, white, "left");
+    text(
+      shortName(t.model),
+      41,
+      H - 94,
+      shortName(t.model).length > 14 ? 14 : 19,
+      white,
+      "left",
+    );
     text(Math.round(t.hp) + " / " + k.hp, 274, H - 94, 15, gold, "right");
     rect(41, H - 80, 232, 8, "#ffffff30");
     rect(41, H - 80, (232 * t.hp) / k.hp, 8, t.hp < k.hp * 0.3 ? red : cyan);
@@ -231,15 +243,26 @@ export class HUD {
       const age = (performance.now() - e.born) / 1000;
       if (age > 1.3) return false;
       g.globalAlpha = Math.min(1, (1.3 - age) * 3);
-      const saved = e.kind === "saved" || e.kind === "deflected";
+      const saved = e.target === me.id;
       text(
         (e.amount ? "−" + e.amount + "  " : "") + tr(...labels[e.kind]),
         saved ? x - 92 : x + 92,
         y - 26 - age * 52,
         19,
-        saved ? cyan : e.amount ? gold : white,
+        saved ? (e.amount ? red : cyan) : e.amount ? gold : white,
         saved ? "right" : "left",
       );
+      if (e.armor)
+        text(
+          (e.crown ? tr("Tháp", "Turret") : tr("Thân", "Hull")) +
+            tr(" · Giáp hiệu dụng ", " · Effective armor ") +
+            e.armor,
+          saved ? x - 92 : x + 92,
+          y - 6 - age * 52,
+          14,
+          saved ? (e.amount ? red : cyan) : white,
+          saved ? "right" : "left",
+        );
       g.globalAlpha = 1;
       return true;
     });

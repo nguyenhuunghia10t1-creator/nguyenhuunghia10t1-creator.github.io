@@ -88,7 +88,8 @@ for (const f of readdirSync(dist, { recursive: true })) {
   assert.ok(!path.startsWith(".") && !path.includes(".."));
   files[path] = createHash("sha256").update(readFileSync(file)).digest("hex");
 }
-assert.ok(files["index.html"] && files["CREDITS.txt"] && files["fleet/11.glb"]);
+assert.ok(files["index.html"] && files["CREDITS.txt"]);
+for (let i = 0; i < 24; i++) assert.ok(files["fleet/" + i + ".glb"]);
 if (target === "tank-war") {
   const beta = JSON.parse(git("show", parent + ":tank-war-beta/release.json"));
   assert.deepEqual(files, beta.files, "Production must match beta");
@@ -131,7 +132,7 @@ const sha = git(
   "-p",
   parent,
   "-m",
-  "Publish Iron Dusk 2.1 at /" + target + "/",
+  "Publish Iron Dusk 2.2 at /" + target + "/",
 );
 git("push", "origin", sha + ":refs/heads/main");
 assert.ok(git("ls-remote", "origin", "refs/heads/main").startsWith(sha));

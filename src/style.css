@@ -271,7 +271,7 @@ a {
   gap: 5px;
 }
 .preview strong {
-  font: 2.9rem Oswald;
+  font: clamp(1.45rem, 2.8vw, 2.9rem) Oswald;
 }
 .preview .row {
   gap: 1.6rem;
@@ -394,11 +394,20 @@ hr {
 }
 .picker {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-height: min(16rem, 26vh);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gold) #ffffff0b;
+  overscroll-behavior: contain;
   gap: 0.33rem;
   margin: 0.69rem 0;
 }
 .picker button {
+  text-align: left;
+  gap: 0.42rem;
+  min-height: 2.2rem;
+  line-height: 1.1;
   font-size: 0.89rem;
   padding: 0.52rem 0.21rem;
   justify-content: start;
@@ -512,6 +521,7 @@ progress {
     max-height: 78vh;
   }
   .picker button {
+    min-height: 1.9rem;
     padding: 0.36rem;
   }
   .bars {
