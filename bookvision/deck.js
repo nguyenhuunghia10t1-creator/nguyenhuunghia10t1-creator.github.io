@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id), slides=[...document.querySelectorAll('s
 const pad=n=>String(n).padStart(2,'0'), decimal=(n,d=1)=>n.toFixed(d).replace('.',','), pct=(n,d=1)=>decimal(n*100,d)+'%';
 const data=experiment.rows.filter(r=>r.split==='valid'), viewer=$('viewer');
 let slide=1;
-function go(n,hash=true){
+function commitSlide(n,hash=true){
  slide=Math.min(slides.length, Math.max(1,Number(n)||1));
  if(!Number.isInteger(slide))slide=1;
  slides.forEach((s,i)=>s.classList.toggle('active',i===slide-1));
@@ -32,13 +32,6 @@ document.addEventListener('keydown',e=>{
   if(!e.repeat || !e.key.startsWith('Arrow'))go(keys[e.key]);
  }
 });
-let start;
-document.addEventListener('touchstart',e=>{start=e.touches.length===1&&!viewer.open&&!e.target.closest('button, input, .results')?e.touches[0]:null},{passive:true});
-document.addEventListener('touchend',e=>{
- if(!start || viewer.open)return;
- const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;
- if(Math.abs(dx)>55&&Math.abs(dx)>1.7*Math.abs(dy))go(slide+(dx<0?1:-1));start=null;
-},{passive:true});
 function zoom(img,caption){
  const photo=viewer.querySelector('img');photo.src=img.src;photo.alt=img.alt;
  photo.classList.toggle('turn',!!img.closest('.rotated'));
@@ -119,4 +112,6 @@ $('lo').oninput=()=>{if(+$('lo').value>+$('hi').value)$('hi').value=$('lo').valu
 $('hi').oninput=()=>{if(+$('hi').value<+$('lo').value)$('lo').value=$('hi').value;refresh()};
 document.querySelectorAll('[data-rule]').forEach(b=>b.onclick=()=>{[$('lo').value,$('hi').value]=b.dataset.rule.split(',');refresh()});
 document.querySelectorAll('[data-path]').forEach(b=>b.onclick=()=>{mode=b.dataset.path;refresh()});
+const navigate=bindDeck(slides,viewer,commitSlide);
+function go(n,hash=true){navigate(n,hash)}
 refresh();go(location.hash.slice(1),false);
