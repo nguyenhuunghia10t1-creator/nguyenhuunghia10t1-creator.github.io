@@ -21,8 +21,6 @@ function render(){
  slides.forEach((s,i)=>s.classList.toggle('on',i===current-1));
  $('prev').disabled=current===1;$('next').disabled=current===10;
  $('page').textContent=pad(current)+' / 10';$('line').firstElementChild.style.width=current*10+'%';
- document.body.classList.toggle('light',current!==1);
- document.querySelector('meta[name=theme-color]').content=current===1?'#071423':'#ffffff';
  document.title=slides[current-1].dataset.name+' | BookVision AI';
  window.scrollTo(0,0);
 }
