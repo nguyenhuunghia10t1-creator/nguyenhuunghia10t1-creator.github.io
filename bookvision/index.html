@@ -1,110 +1,147 @@
 <!doctype html>
 <html lang="vi">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BookVision AI | Kiểm tra bìa sách bằng thị giác máy</title>
-<meta name="description" content="Nhóm 8 PFIEV trình bày cách nhận biết bìa sách hỏng và thử nghiệm ngưỡng kiểm tra thủ công trên 39 ảnh.">
-<meta name="theme-color" content="#ffffff">
-<link rel="stylesheet" href="./style.css?v=light3">
-<script defer src="./scores.js"></script><script defer src="./deck.js?v=light3"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BookVision · Phân loại bìa sách với YOLO11s-cls</title>
+<meta name="description" content="Nhóm 8 PFIEV, Đại học Bách khoa Đà Nẵng. Từ phát hiện vết hỏng đến phân loại bìa sách trên băng tải.">
+<meta name="theme-color" content="#edf6ff">
+<meta name="author" content="Nhóm 8 PFIEV">
+<!-- Book-defect-v23 by Nghia Nguyen. Original covers except NG.jpg (resized).
+https://universe.roboflow.com/nghia-nguyen-gajwm/book-defect-v23 • https://creativecommons.org/licenses/by/4.0/ -->
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
+<link rel="stylesheet" href="style.css?v=ice1">
+<script defer src="scores.js?v=ice1"></script><script defer src="deck.js?v=ice1"></script>
 </head>
-<body class="light">
-<header><button id="home" aria-label="Về trang đầu"><span class="mark" aria-hidden="true">◫</span> BookVision <b>AI</b></button><div class="course">TRÍ TUỆ NHÂN TẠO TRONG KỸ THUẬT</div><button id="lab">Thử ngưỡng</button><button id="menu">Mục lục</button></header>
+<body>
+<div class="ambient" aria-hidden="true"><i></i><i></i></div>
+<header>
+<div class="wordmark"><span class="logo"><svg viewBox="0 0 32 32"><path d="M16 10C13 7 8 6 4 6v17c4 0 9 1 12 4 3-3 8-4 12-4V6c-4 0-9 1-12 4Zm0 0v17"/></svg></span>BookVision<span class="blue">AI</span></div>
+<div class="course">Trí tuệ nhân tạo trong kỹ thuật</div>
+</header>
 <main>
-<section class="cover" data-name="Kiểm tra bìa sách">
-<div class="hero"><div class="tag">ĐẠI HỌC BÁCH KHOA ĐÀ NẴNG &nbsp; / &nbsp; PFIEV</div>
-<h1>Kiểm tra bìa sách<br><em>bằng AI</em></h1>
-<p>Khi nào thư viện nên để nhân viên kiểm tra lại quyết định của máy?</p>
-<div class="team"><b>Nhóm 8</b><br>Nguyễn Trường Thịnh, Phạm Trà Đình Bảo<br>Nguyễn Hữu Nghĩa</div></div>
-<div class="heroImage"><img src="NG.jpg" alt="Bìa sách xanh có vết sờn và góc bị hỏng từ bộ ảnh book-defect-v23"></div>
+<section class="cover active">
+<div class="hero">
+<div class="eyebrow">Đại học Bách khoa Đà Nẵng <span>·</span> PFIEV</div>
+<h1>Kiểm tra bìa sách<br><em>với YOLO11s-cls</em></h1>
+<p class="intro">Khi độc giả trả sách, trạm tách những cuốn có dấu hiệu hư hỏng để thủ thư kiểm tra.</p>
+<div class="team"><strong>Nhóm 8</strong><div>Nguyễn Trường Thịnh <i></i> Phạm Trà Đình Bảo <i></i> Nguyễn Hữu Nghĩa</div></div>
+</div>
+<div class="hero-art"><div class="backplate glass"></div><div class="portrait glass"><img src="NG.jpg" alt="Bìa cuốn Chủ nghĩa tư bản và thời đại thông tin trong bộ ảnh của nhóm"></div></div>
 </section>
-<section class="opening" data-name="Bìa lỗi lọt qua">
-<div class="opener"><div class="copy">
-<h2>Cuốn này có nên trở lại kệ?</h2>
-<p>Mẫu 01 có nhãn <b class="red">bìa lỗi</b>, nhưng mô hình lại nghiêng về lớp đạt.</p>
-<div class="largeFact">70,7%</div><p class="subfact">Điểm YOLO gán cho lớp đạt</p>
-<p class="note">Nếu chỉ chọn lớp có điểm cao nhất, trạm sẽ cho cuốn sách này đi tiếp.</p>
-</div><figure><img src="v1.jpg" alt="Bìa cuốn Dạy con gái vào tuổi thanh xuân, ảnh 01 có nhãn lỗi"><figcaption>Ảnh 01 trong tập hiệu chỉnh</figcaption></figure></div>
-</section>
-<section class="pair" data-name="Hai lần chụp tại trạm">
-<h2>Cùng mẫu bìa, hai quyết định</h2>
-<p class="lead">Khi sách dừng, máy tính phân loại ảnh và gửi lệnh cho ESP32. Đây là hai lần chụp cách nhau 20 giây.</p>
-<div class="twin">
-<figure><img src="s23.jpg" alt="Lượt đầu, bìa giáo trình lắp đặt và sửa chữa máy trên băng tải"><figcaption><b class="green">OK &nbsp; 59,3%</b>Cho qua</figcaption></figure>
-<figure><img src="s24.jpg" alt="Lượt sau, cùng mẫu giáo trình chụp ở vị trí khác"><figcaption><b class="red">NG &nbsp; 73,7%</b>Tách sách</figcaption></figure>
-<p class="observation">Vị trí sách và vùng nền thay đổi. Hai lượt này thiếu nhãn kiểm tay nên chưa thể kết luận lần nào máy đoán đúng.</p></div>
-<div class="credit">Camera tại trạm của nhóm, ca 33 ngày 26/11/2026</div>
-</section>
-<section class="data" data-name="Dữ liệu của nhóm">
-<h2>195 ảnh bìa sách trong ba tập</h2>
-<div class="split wide">
-<div><table><thead><tr><th>Tập ảnh</th><th class="green">OK</th><th class="red">NG</th><th>Tổng</th></tr></thead>
-<tbody><tr><td>Huấn luyện</td><td>61</td><td>76</td><td>137</td></tr><tr><td>Hiệu chỉnh</td><td>20</td><td>19</td><td>39</td></tr><tr><td>Kiểm tra</td><td>4</td><td>15</td><td>19</td></tr></tbody></table>
-<p class="note">Mỗi tệp có mã SHA-256 riêng. Vì thiếu mã từng cuốn, hai tập vẫn có thể chứa ảnh chụp cùng một cuốn sách.</p></div>
-<div class="pairBooks">
-<figure><img src="v19.jpg" alt="Sách Bài tập cơ học trên băng tải"><figcaption class="red">NG, ảnh 19</figcaption></figure>
-<figure><img src="v30.jpg" alt="Ảnh sách có nhãn đạt trên băng tải"><figcaption class="green">OK, ảnh 30</figcaption></figure>
-</div></div>
-<div class="credit">Nhóm giữ cách chia tập gốc của book-defect-v23.</div>
-</section>
-<section class="models" data-name="Hai mô hình">
-<h2>Máy nhận biết bìa lỗi bằng cách nào?</h2>
-<div class="compare">
-<figure><img src="v9.jpg" alt="Bìa sách có nhãn NG, ảnh 09"><figcaption>Ảnh 09, nhãn NG</figcaption></figure>
-<div class="steps">
-<div><h3>HOG + SVM</h3><p>HOG mô tả hướng thay đổi độ sáng trên ảnh xám 128 × 128. Nhóm chuẩn hóa đặc trưng theo tập huấn luyện, rồi dùng SVM tuyến tính với C = 1.</p></div>
-<div><h3>YOLO11s-cls</h3><p>Nhóm tinh chỉnh mạng đã học trước. Khi dự đoán, phần mềm đổi kích thước, cắt vùng giữa 640 × 640 và đưa giá trị điểm ảnh về [0, 1].</p></div></div></div>
-<p class="note">Hai mô hình cùng học trên 137 ảnh và gán nhãn cho toàn bộ bìa. Cả hai đều chưa định vị vết rách.</p>
-</section>
-<section class="results" data-name="So sánh mô hình">
-<h2>YOLO báo nhầm ít hơn, nhưng bỏ sót nhiều hơn</h2>
-<p class="lead">Nhóm đánh giá lớp NG trên cùng 39 ảnh hiệu chỉnh, gồm 19 bìa lỗi và 20 bìa đạt.</p>
-<div class="tab"><table id="metrics"><thead><tr><th>Mô hình</th><th>Bỏ sót</th><th>Báo nhầm</th><th>Precision</th><th>Recall</th><th>F1</th></tr></thead><tbody></tbody></table></div>
-
-<div class="findings"><p><b>5 lần báo nhầm</b>SVM phát hiện 17/19 bìa lỗi, nhưng cũng báo lỗi cho 5 bìa đạt.</p>
-<p><b>3 lần bỏ sót</b>Ở ngưỡng 0,50, YOLO nhận đúng cả 20 bìa đạt và cho qua 3 bìa lỗi.</p></div>
-</section>
-<section class="decision" data-name="Quy tắc HOLD">
-<h2>Khi nào nhân viên cần xem lại?</h2>
-<p class="lead">Nhóm thử thêm vùng HOLD giữa hai quyết định tự động. Mục tiêu là giữ lại tối đa 10% số ảnh hiệu chỉnh.</p>
-<div class="axis">
-<div class="scale"><span>OK</span><span>HOLD</span><span>NG</span></div>
-<div class="ticks"><b>0</b><b>0,25</b><b>0,45</b><b>1,00</b></div></div>
-<div class="rules"><p><b class="green">Cho qua</b>Điểm NG dưới 0,25</p><p><b class="amber">Kiểm tra lại</b>Từ 0,25 đến dưới 0,45</p><p><b class="red">Tách sách</b>Từ 0,45 trở lên</p></div>
-<p class="note">Ảnh 01 có điểm NG là 0,293 nên chuyển sang HOLD. Nhóm thử quy tắc này ngoại tuyến.</p>
-</section>
-<section class="experiment" data-name="Thử nghiệm tương tác">
-<h2>Thử ngưỡng trên 39 ảnh</h2>
-<p class="lead">Mỗi ô dùng điểm NG đã lưu của một ảnh. &nbsp; <b class="green">✓ Cho qua</b> &nbsp; <b class="amber">? Xem lại</b> &nbsp; <b class="red">× Tách sách</b></p>
-<div class="presets"><button data-p="50,50">Ngưỡng 0,50</button><button data-p="45,45">Ngưỡng 0,45</button><button data-p="25,45">Thêm HOLD</button></div>
-<div class="split labgrid"><div class="sliders">
-<label for="lo">Dưới mức này, cho qua <output id="loNum"></output></label><input id="lo" type="range" min="0" max="100" value="25">
-<label for="hi">Từ mức này, báo lỗi <output id="hiNum"></output></label><input id="hi" type="range" min="0" max="100" value="45">
-</div><div class="matrix"><div class="cap">19 ảnh lỗi</div><div id="bad" class="dots"></div><div class="cap">20 ảnh đạt</div><div id="good" class="dots"></div>
-<div id="detail">Chọn ô để xem điểm NG.</div></div></div>
-<div class="samples"><span>Ảnh chụp của nhóm</span><div id="sampleList"></div><button id="see" type="button">Xem ảnh</button></div>
-<div class="summary" aria-live="polite"><div><b id="miss"></b> Bỏ sót</div><div><b id="held"></b> Kiểm tra lại</div><div><b id="false"></b> Báo nhầm</div><div><b id="auto"></b> Tự động</div></div>
-</section>
-<section class="checks" data-name="Tập kiểm tra nội bộ">
-<h2>YOLO phân loại đúng cả 19 ảnh kiểm tra</h2>
-<p class="lead">Nhóm giữ riêng 15 ảnh lỗi và 4 ảnh đạt để kiểm tra sau khi chọn ngưỡng.</p>
-<div class="split"><div class="plot">
-<div class="barlabel">HOG + SVM <b>16/19</b></div><div class="bar"><div style="width:84.2105%"></div></div>
-<div class="barlabel">YOLO11s-cls <b>19/19</b></div><div class="bar yolo"><div></div></div>
-<div class="credit">SVM bỏ sót 1 bìa lỗi và báo nhầm 2 bìa đạt. Ngưỡng YOLO là 0,50.</div></div>
-<div class="steps"><div><h3>Chỉ có 4 bìa đạt</h3><p>Nhóm cần thử thêm sách mới, gắn mã cho từng cuốn và cố định camera.</p></div>
-<div><h3>Chưa xác nhận khay đích</h3><p>Cả 122 lượt trong nhật ký trạm đều thiếu quan sát tại khay. Nhóm chưa thể kết luận sách đã đến đúng khay.</p></div></div></div>
-</section>
-<section class="end" data-name="Kết luận">
-<div class="finalGrid">
-<div><h2>Số bìa lỗi lọt qua giảm từ 3 xuống <em>1</em></h2>
-<p>Trên 39 ảnh hiệu chỉnh, nhóm hạ ngưỡng từ 0,50 xuống 0,45 và chuyển 2 ảnh sang kiểm tra thủ công.</p>
-<p>Trong 19 bìa lỗi, máy phát hiện 17, giữ lại 1 và vẫn bỏ sót <b>ảnh 02</b>.</p>
-<div class="scan"><a href="https://verdefsoft.me/bookvision/"><img class="qr" src="qr.png" alt="Mã QR mở BookVision trên verdefsoft.me"></a><div><button id="retry">Thử lại trên 39 ảnh</button><div class="credit">verdefsoft.me/bookvision/</div></div></div></div>
-<figure><img src="v2.jpg" alt="Ảnh 02, mặt sau bìa sách mà AI vẫn cho qua dù có nhãn NG"><figcaption>Ảnh 02 có điểm NG chỉ 0,046%.</figcaption></figure>
+<section class="history">
+<div class="eyebrow">Quá trình phát triển</div>
+<h2>Từ tìm vết hỏng đến phân loại <em>cả bìa</em></h2>
+<p class="lead">Mỗi lượt, trạm cần quyết định cho sách đi tiếp (OK) hay tách ra để kiểm tra (NG).</p>
+<div class="timeline">
+<div><b>11.11</b><i></i><h3>YOLO11n</h3><small>Phát hiện vị trí lỗi</small><p>Ở lần huấn luyện đầu, mô hình chỉ tìm được 1 trong 39 vết rách. Ba loại lỗi còn lại đều có recall bằng 0.</p></div>
+<div><b>19.11</b><i></i><h3>YOLO11n-cls</h3><small>Hai lớp · 448 px</small><p>Nhóm chuyển sang gán một nhãn cho mỗi ảnh. Trạm nhận kết quả “bình thường” hoặc “lỗi”.</p></div>
+<div><b>19.11</b><i></i><h3>YOLO11n-cls</h3><small>Thử ba lớp · 640 px</small><p>Nhóm thử tách lỗi nhẹ và lỗi nặng trên DroidCam. Với hai khay, trạm chỉ cần phân biệt sách đạt và sách cần kiểm tra.</p></div>
+<div class="now glass"><b>25.11.2026</b><i></i><h3>YOLO11s-cls</h3><small>Hai lớp · 640 px</small><p>Nhóm đưa bản v23 vào trạm. Chế độ Direct lấy lớp có điểm cao hơn để chọn lệnh OK hoặc NG.</p></div>
 </div>
 </section>
+<section class="dataset">
+<div class="eyebrow">Dữ liệu huấn luyện</div>
+<h2>Bộ ảnh v23 gồm <em>195 ảnh</em> bìa sách</h2>
+<div class="split">
+<div><table><thead><tr><th>Tập ảnh</th><th class="ok">OK</th><th class="ng">NG</th><th>Tổng</th></tr></thead>
+<tbody><tr><td>Huấn luyện</td><td>61</td><td>76</td><th>137</th></tr><tr><td>Hiệu chỉnh</td><td>20</td><td>19</td><th>39</th></tr><tr><td>Kiểm tra</td><td>4</td><td>15</td><th>19</th></tr></tbody></table>
+<p class="note">Nhóm giữ cách chia tập ban đầu. Cả 195 tệp đều khác nhau theo SHA-256, nhưng hai tập vẫn có thể chứa ảnh của cùng một cuốn sách.</p>
+</div>
+<div class="samples">
+<figure class="glass"><button class="photo" data-photo="19"><img src="v19.jpg" alt="Bìa Bài tập cơ học có nhiều vết trầy trên băng tải"></button><figcaption><b class="ng">NG</b>Ảnh 19</figcaption></figure>
+<figure class="glass"><button class="photo rotated" data-photo="30"><img src="v30.jpg" alt="Cuốn Di sản văn hóa có nhãn đạt"></button><figcaption><b class="ok">OK</b>Ảnh 30</figcaption></figure>
+</div></div>
+</section>
+<section class="training">
+<div class="eyebrow">Tinh chỉnh YOLO11s-cls</div>
+<h2>Độ chính xác cao nhất ở <em>vòng 6</em></h2>
+<div class="split">
+<div class="graph glass">
+<div class="graph-top"><strong>Top-1 trên tập hiệu chỉnh</strong><b>94,87%</b></div>
+<svg id="curve" viewBox="0 0 640 252" role="img" aria-label="Độ chính xác tăng từ 71,8 phần trăm ở vòng 1 lên 94,87 phần trăm ở vòng 6 và kết thúc ở 87,18 phần trăm tại vòng 31"></svg>
+<div class="graph-bottom"><span id="epochText"></span><input type="range" id="epoch" min="1" max="31" value="6" aria-label="Vòng huấn luyện"></div><div class="loss" id="loss"></div>
+</div>
+<div class="explain">
+<h3>Học từ trọng số có sẵn</h3>
+<p>Nhóm tinh chỉnh mạng trên 137 ảnh, mỗi lô 8 ảnh. AdamW bắt đầu với tốc độ học 0,00025. Nhóm đặt dropout ở mức 30% để hạn chế học thuộc.</p>
+<h3>Bản ở vòng 6 được giữ lại</h3>
+<p>Trong 80 vòng dự kiến, mô hình dừng sớm sau 25 vòng không vượt đỉnh. So với vòng 6, vòng 31 có loss huấn luyện thấp hơn nhưng loss hiệu chỉnh cao hơn.</p>
+</div></div>
+</section>
+<section class="network">
+<div class="eyebrow">Bên trong YOLO11s-cls <span>·</span> 5.445.570 tham số</div>
+<h2>Mạng biến ảnh thành <em>hai điểm số</em></h2>
+<div class="pipeline">
+<figure><div class="square fit"><img src="v19.jpg" alt="Ảnh 19 đã đệm vuông"></div><figcaption>Ảnh 19<small>640 × 640 × 3</small></figcaption></figure>
+<figure><div class="layer"><canvas id="map4" width="80" height="80" aria-label="Mức kích hoạt ở tầng C3k2 thứ hai"></canvas></div><figcaption>C3k2<small>80 × 80 × 256</small></figcaption></figure>
+<figure><div class="layer"><canvas id="map6" width="40" height="40" aria-label="Mức kích hoạt ở tầng C3k2 thứ ba"></canvas></div><figcaption>C3k2<small>40 × 40 × 256</small></figcaption></figure>
+<figure><div class="layer"><canvas id="map9" width="20" height="20" aria-label="Mức kích hoạt ở tầng C2PSA"></canvas></div><figcaption>C2PSA<small>20 × 20 × 512</small></figcaption></figure>
+<div class="prediction glass"><small>Đầu phân loại</small><div class="ng">NG <b>98,58%</b></div><div>OK <b>1,42%</b></div></div>
+</div>
+<p class="reading">Mỗi bản đồ thể hiện độ lớn kích hoạt trung bình theo kênh. Vùng sáng cho biết mạng phản ứng mạnh tại tầng đó.</p>
+<p class="note">Đầu phân loại tăng số kênh lên 1.280, lấy trung bình trên từng kênh rồi dùng lớp tuyến tính và softmax để tính điểm OK, NG.</p>
+</section>
+<section class="compare">
+<div class="eyebrow">39 ảnh hiệu chỉnh · Mỗi phiên bản dùng dữ liệu học và cỡ ảnh riêng</div>
+<h2>Bản mới giảm số bìa lỗi bỏ sót <em>từ 8 còn 3</em></h2>
+<div class="results glass"><table>
+<thead><tr><th>Mô hình</th><th>Đúng</th><th>Bỏ sót NG</th><th>Báo nhầm</th><th>Recall NG</th><th>F1 NG</th></tr></thead><tbody id="metrics"></tbody></table></div>
+<div class="insights"><div><h3>Điểm khi chạy lại</h3><p>Bản mới đạt 92,31% khi đệm vuông ảnh gốc tại trạm. Nhật ký huấn luyện ghi 94,87% trên tập hiệu chỉnh đã chuẩn bị cho lần học đó.</p></div>
+<div><h3>Đối chứng với HOG + SVM</h3><p>SVM dùng đặc trưng hướng cạnh trên ảnh xám, chuẩn hóa theo tập học. SVM nhận thêm một bìa lỗi nhưng báo nhầm 5 bìa đạt.</p></div></div>
+</section>
+<section class="preprocess">
+<div class="eyebrow">Tiền xử lý <span>·</span> Ảnh 09 có nhãn NG</div>
+<h2>Giữ đủ mép ảnh khiến mô hình <em>đổi dự đoán</em></h2>
+<div class="pre-grid">
+<figure class="glass"><div class="square crop"><img src="v9.jpg" alt="Vùng giữa ảnh 09 sau khi cắt vuông"></div><figcaption>Cắt giữa ảnh<b>NG 45,3%</b></figcaption></figure>
+<figure class="glass"><div class="square fit"><img src="v9.jpg" alt="Ảnh 09 đệm xám giữ đầy đủ khung"></div><figcaption>Đệm vuông<b>NG 76,9%</b></figcaption></figure>
+<div class="explain"><h3>Cắt giữa ảnh → OK</h3><p>Phép cắt giữa của bộ phân loại loại bỏ hai dải ảnh ở đầu và cuối khung hình.</p>
+<h3>Đệm vuông → NG</h3><p>Trạm thêm nền xám, giữ tỷ lệ gốc rồi thu về 640 × 640. Cả hai cách đều đúng 36/39 ảnh, nhưng kết quả đảo chiều ở ảnh 09 và 10.</p></div>
+</div>
+</section>
+<section class="lab">
+<div class="eyebrow">Thử nghiệm ngoại tuyến <span>·</span> 39 ảnh hiệu chỉnh</div>
+<h2>Khi nào cần <em>kiểm tra lại?</em></h2>
+<div class="workspace">
+<div class="sample glass">
+<button class="photo" id="preview"><img src="v9.jpg" id="sampleImage" alt="Ảnh 09"></button>
+<div class="sample-d"><small id="truth"></small><h3 id="decision"></h3><p id="score"></p><div id="choices"></div></div>
+</div>
+<div class="logic">
+<div class="segment" id="path"><button data-path="station" aria-pressed="true">Đệm vuông tại trạm</button><button data-path="score" aria-pressed="false">Cắt giữa ảnh</button></div>
+<div class="switches"><button data-rule="50,50">Top-1</button><button data-rule="45,45">Ngưỡng 45%</button><button data-rule="25,45">Vùng kiểm tra</button></div>
+<div class="range"><label for="lo">Cho qua dưới <b id="lower"></b></label><input id="lo" type="range" min="0" max="100" value="50"></div>
+<div class="range"><label for="hi">Tách từ <b id="upper"></b></label><input id="hi" type="range" min="0" max="100" value="50"></div>
+<p id="rule"></p>
+</div>
+</div>
+<div class="summary" aria-live="polite"><div><b id="miss"></b>Bỏ sót NG</div><div><b id="held"></b>Kiểm tra lại</div><div><b id="alarm"></b>Báo nhầm</div><div><b id="auto"></b>Tự động</div></div>
+</section>
+<section class="field">
+<div class="eyebrow">Camera tại trạm <span>·</span> Ca 33, ngày 26.11.2026</div>
+<h2>Cùng mẫu bìa, <em>hai quyết định</em></h2>
+<div class="pair">
+<figure class="glass"><button class="photo" data-photo="s23"><img src="s23.jpg" alt="Khung hình đầu tại trạm"></button><figcaption><b class="ok">OK · 59,3%</b>Cho qua</figcaption></figure>
+<figure class="glass"><button class="photo" data-photo="s24"><img src="s24.jpg" alt="Khung hình thứ hai sau 20 giây"></button><figcaption><b class="ng">NG · 73,7%</b>Tách sách</figcaption></figure>
+<div><h3>Hai lần chụp cách nhau 20 giây</h3><p>Vị trí bìa và phần nền trong ảnh thay đổi. Nhóm chưa có nhãn kiểm tay để xác định lượt nào đúng.</p>
+<div class="speed">192,9 ms</div><p>Thời gian suy luận trung vị của YOLO11s-cls trong 52 lượt Direct.</p></div>
+</div>
+</section>
+<section class="closing">
+<div class="closing-text">
+<div class="eyebrow">Kết quả và giới hạn</div>
+<h2>Mô hình nhận đúng <em>19/19</em><br>ảnh kiểm tra nội bộ.</h2>
+<p>Tập kiểm tra chỉ có 15 ảnh lỗi và 4 ảnh đạt. Trong 3 bìa lỗi bị bỏ sót ở tập hiệu chỉnh, ảnh 02 có điểm NG chỉ 0,93%. Hạ ngưỡng xuống 45% vẫn để lọt ảnh này.</p>
+<p class="next-study">Bước tiếp theo là gắn mã từng cuốn, thử trên sách mới và ghi nhận sách đến khay nào sau mỗi lệnh.</p>
+</div>
+<figure class="glass"><button class="photo" data-photo="2"><img src="v2.jpg" alt="Ảnh 02 bị phân loại sai, mặt sau cuốn sách"></button><figcaption><b>Ảnh 02 · Nhãn NG</b><b class="ng">Máy chọn OK</b></figcaption></figure>
+</section>
 </main>
-<footer><button id="prev" aria-label="Trang trước">←</button><span id="page"></span><button id="next" aria-label="Trang sau">→</button><div id="line"><div></div></div><button id="source">Nguồn</button><button id="notes">Lời dẫn</button><button id="full" title="Phím F" aria-label="Toàn màn hình">⛶</button></footer>
-<dialog id="popup"><button id="close" aria-label="Đóng">×</button><article></article></dialog>
-</body></html>
+<footer>
+<nav class="glass" aria-label="Chuyển trang"><button id="prev" aria-label="Trang trước"><svg viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></svg></button><span id="page" aria-live="polite"></span><button id="next" aria-label="Trang sau"><svg viewBox="0 0 24 24"><path d="m10 5 7 7-7 7"/></svg></button></nav>
+<button id="full" class="glass" aria-label="Toàn màn hình"><svg viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/></svg></button>
+</footer>
+<dialog id="viewer"><button id="close" aria-label="Đóng ảnh">×</button><div class="large"><img alt=""></div><span></span></dialog>
+</body>
+</html>
