@@ -23,11 +23,14 @@ $('full').onclick=fullscreen;
 document.addEventListener('fullscreenchange',()=>$('full').setAttribute('aria-label',document.fullscreenElement?'Thoát toàn màn hình':'Toàn màn hình'));
 document.addEventListener('keydown',e=>{
  if(viewer.open || e.ctrlKey||e.metaKey||e.altKey)return;
- if(e.target.matches('input') && ['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','Home','End'].includes(e.key))return;
+ if(e.target.matches('input[type="range"]') && (e.shiftKey || e.key==='Home'|| e.key==='End'))return;
  if(e.key.toLowerCase()==='f')return fullscreen();
  if(e.key===' ' && e.target.matches('button'))return;
- const keys={ArrowRight:slide+1,PageDown:slide+1,' ':slide+1,ArrowLeft:slide-1,PageUp:slide-1,Home:1,End:slides.length};
- if(Object.hasOwn(keys,e.key)){e.preventDefault();go(keys[e.key]);}
+ const keys={ArrowDown:slide+1,ArrowRight:slide+1,PageDown:slide+1,' ':slide+1,ArrowUp:slide-1,ArrowLeft:slide-1,PageUp:slide-1,Home:1,End:slides.length};
+ if(Object.hasOwn(keys,e.key)){
+  e.preventDefault();
+  if(!e.repeat || !e.key.startsWith('Arrow'))go(keys[e.key]);
+ }
 });
 let start;
 document.addEventListener('touchstart',e=>{start=e.touches.length===1&&!viewer.open&&!e.target.closest('button, input, .results')?e.touches[0]:null},{passive:true});
@@ -48,11 +51,11 @@ viewer.onclick=e=>{if(e.target===viewer)viewer.close()};
 const acc=experiment.curve['metrics/accuracy_top1'],curve=$('curve');
 const x=i=>58+i*18.6, y=p=>16+490*(1-p);
 const line=acc.map((p,i)=>x(i)+','+y(p)).join(' ');
-curve.innerHTML='<defs><linearGradient id="wash" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#317fff" stop-opacity=".26"/><stop offset="1" stop-color="#317fff" stop-opacity="0"/></linearGradient></defs>'+
+curve.innerHTML='<defs><linearGradient id="wash" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7956dc" stop-opacity=".26"/><stop offset="1" stop-color="#7956dc" stop-opacity="0"/></linearGradient></defs>'+
  [100,90,80,70,60].map(n=>`<path d="M58 ${y(n/100)}h558" stroke="#5675a3" stroke-opacity=".18"/><text x="44" y="${y(n/100)+5}" text-anchor="end">${n}%</text>`).join('')+
  [1,6,11,16,21,26,31].map(n=>`<text x="${x(n-1)}" y="241" text-anchor="middle">${n}</text>`).join('')+
- `<polygon points="58,212 ${line} 616,212" fill="url(#wash)"/><polyline points="${line}" stroke="#1461e1" stroke-width="3.5" fill="none" stroke-linejoin="round"/>
- <path id="tracking" stroke="#1563df" stroke-dasharray="4 4" opacity=".6"/><circle id="marker" r="7" fill="#175bdd" stroke="white" stroke-width="3"/>`;
+ `<polygon points="58,212 ${line} 616,212" fill="url(#wash)"/><polyline points="${line}" stroke="#6547c6" stroke-width="3.5" fill="none" stroke-linejoin="round"/>
+ <path id="tracking" stroke="#6942cd" stroke-dasharray="4 4" opacity=".6"/><circle id="marker" r="7" fill="#6441cb" stroke="white" stroke-width="3"/>`;
 function track(){
  const i=+$('epoch').value-1;
  $('tracking').setAttribute('d','M'+x(i)+' '+y(acc[i])+'V212');
