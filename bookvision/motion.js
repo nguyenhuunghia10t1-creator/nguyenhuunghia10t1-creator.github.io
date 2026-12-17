@@ -161,7 +161,17 @@ function bindDeck(pages,viewer,commit){
  function release(e,cancel=false){
   if(!drag||e.pointerId!==drag.id)return;
   const g=drag;drag=null;
-  if(!g.active)return;
+  if(!g.active){
+   // Chrome may withhold the compatibility click after a fast swipe.
+   // Activate a true touch tap once and suppress its delayed mouse click.
+   const target=e.target.closest('button.photo,[role=button]');
+   if(!cancel && e.pointerType==='touch' && target && !viewer.open &&
+      Math.hypot(e.clientX-g.x,e.clientY-g.y)<9){
+    blockTap=true;
+    target.click();
+   }
+   return;
+  }
   const distance=Math.abs(g.dx),quick=e.timeStamp-g.lastTime<100&&g.v*g.dx>0&&Math.abs(g.v)>.48;
   const advance=!cancel&&(distance>Math.min(132,stage.clientWidth*.21)||(distance>34&&quick));
   if(pair)settle(advance);
