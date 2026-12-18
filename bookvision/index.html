@@ -10,7 +10,7 @@
 <!-- Book-defect-v23 by Nghia Nguyen. Original covers except NG.jpg (resized).
 https://universe.roboflow.com/nghia-nguyen-gajwm/book-defect-v23 • https://creativecommons.org/licenses/by/4.0/ -->
 <link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
-<link rel="stylesheet" href="style.css?v=det10">
+<link rel="stylesheet" href="style.css?v=model10">
 <link rel="stylesheet" href="motion.css?v=brief10">
 <script defer src="motion.js?v=brief10"></script><script defer src="scores.js?v=brief10"></script><script defer src="deck.js?v=brief10"></script>
 </head>
@@ -158,13 +158,20 @@ https://universe.roboflow.com/nghia-nguyen-gajwm/book-defect-v23 • https://cre
 <div class="eyebrow">Kết quả kiểm tra nội bộ</div>
 <h2>YOLO11s-cls phân loại đúng <em>19/19 ảnh</em></h2>
 <div class="split">
+<div class="closing-results">
 <div class="sheet glass"><table><thead><tr><th>Nhãn gốc</th><th>Số ảnh</th><th>Đúng</th><th>Sai</th></tr></thead><tbody>
 <tr><th>Bìa lỗi (NG)</th><td>15</td><td>15</td><td>0</td></tr>
 <tr><th>Bìa đạt (OK)</th><td>4</td><td>4</td><td>0</td></tr>
 <tr class="key"><th>Tổng</th><td>19</td><td>19</td><td>0</td></tr></tbody></table></div>
-<div class="explain"><h3>Kết quả trên tập kiểm tra</h3><p>Mô hình nhận đúng cả 15 bìa lỗi và 4 bìa đạt. Tập kiểm tra còn nhỏ, đặc biệt ở lớp OK.</p>
-<h3>Ứng dụng tại trạm</h3><p>Nhóm dùng YOLO11s-cls để chọn lệnh đi tiếp hoặc tách sách. Thời gian suy luận trung vị trên CPU là <b>192,9 ms</b> trong 52 lượt.</p></div>
-</div><p class="under">Để đánh giá độ chính xác khi vận hành, nhóm cần kiểm tra thêm trên các cuốn sách mới tại trạm.</p>
+<h3>Thời gian suy luận tại trạm</h3>
+<p>Với 52 lượt phân loại trên CPU, thời gian suy luận trung vị của YOLO11s-cls là <b>192,9 ms</b>.</p>
+</div>
+<a class="model-link glass" href="https://drive.google.com/drive/folders/1mtWN60E5Y4ucaMFKV30ZCzeLAhfCHFP-?usp=drive_link" target="_blank" rel="noopener noreferrer" aria-label="Mở thư mục mô hình YOLO11s-cls trên Google Drive">
+<img src="qr.png?v=model10" alt="Mã QR đến thư mục Yolo_Book trên Google Drive">
+<strong>Mô hình YOLO11s-cls</strong><span>Google Drive</span>
+</a>
+</div>
+<p class="under">Tập kiểm tra chỉ có 4 ảnh bìa đạt. Nhóm cần đánh giá thêm trên các cuốn sách mới tại trạm.</p>
 </section>
 </main>
 <footer>
