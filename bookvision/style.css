@@ -381,3 +381,23 @@ footer{display:none!important}
 .specs .sheet table{font-size:1.42rem}
 .specs h3{font-size:1.64rem;margin-bottom:.64rem}
 }
+
+/* YOLO11n validation, grouped by ground-truth class. */
+.detect .split{grid-template-columns:1.21fr 1fr;gap:3.2rem;margin-top:2.25rem}
+.detect .sheet{padding:1rem 1.45rem}
+.detect .sheet table{font-size:1.46rem;line-height:1.45}
+.detect .sheet table :is(td,th){padding:.70rem .82rem;white-space:nowrap}
+.detect .sheet thead th{font-size:1.32rem}
+.detect tr:not(.key) td[style]{background:linear-gradient(to right,#8063e336 var(--ap),transparent var(--ap)) left center/100% 68% no-repeat}
+.detect tr:not(.key) td:last-child{background-image:linear-gradient(to right,#11afa734 var(--ap),transparent var(--ap))}
+.detect .explain p{font-size:1.46rem}
+.detect .explain b{color:#4b299b;white-space:nowrap}
+.detect .under{margin-top:1.85rem}
+@media screen and (max-aspect-ratio:1/1),screen and (max-width:640px) and (max-aspect-ratio:6/5){
+ .detect .split{grid-template-columns:1fr;margin-top:1.75rem;gap:1.85rem}
+ .detect .sheet{padding:.9rem 1rem}
+ .detect .sheet table :is(td,th){padding:.64rem .4rem;font-size:1.38rem}
+ .detect .sheet table thead th{font-size:1.24rem}
+ .detect .explain p+h3{margin-top:1.38rem}
+ .detect .under{margin-top:1.45rem}
+}
