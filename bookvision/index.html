@@ -10,9 +10,9 @@
 <!-- Book-defect-v23 by Nghia Nguyen. Original covers except NG.jpg (resized).
 https://universe.roboflow.com/nghia-nguyen-gajwm/book-defect-v23 • https://creativecommons.org/licenses/by/4.0/ -->
 <link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
-<link rel="stylesheet" href="style.css?v=v23def1">
-<link rel="stylesheet" href="motion.css?v=v23def1">
-<script defer src="motion.js?v=v23def1"></script><script defer src="scores.js?v=v23def1"></script><script defer src="deck.js?v=v23def1"></script>
+<link rel="stylesheet" href="style.css?v=brief10">
+<link rel="stylesheet" href="motion.css?v=brief10">
+<script defer src="motion.js?v=brief10"></script><script defer src="scores.js?v=brief10"></script><script defer src="deck.js?v=brief10"></script>
 </head>
 <body>
 <div class="ambient" aria-hidden="true"><div class="pane"><i></i><i></i><i></i><b class="lens l1"></b><b class="lens l2"></b><b class="lens l3"></b><b class="lens l4"></b><b class="spark"></b><b class="spark below"></b></div></div>
@@ -24,42 +24,53 @@ https://universe.roboflow.com/nghia-nguyen-gajwm/book-defect-v23 • https://cre
 <section class="cover active">
 <div class="hero">
 <div class="eyebrow">Đại học Bách khoa Đà Nẵng <span>/</span> PFIEV</div>
-<h1>Kiểm tra bìa sách<br><em>với YOLO11s-cls</em></h1>
-<p class="intro">Khi độc giả trả sách, trạm tách những cuốn có dấu hiệu hư hỏng để thủ thư kiểm tra.</p>
+<h1>Phân loại bìa sách<br><em>với YOLO11s-cls</em></h1>
+<p class="intro">Ứng dụng thị giác máy tính tại trạm trả sách tự động của thư viện.</p>
 <div class="team"><strong>Nhóm 8</strong><div>Nguyễn Trường Thịnh <i></i> Phạm Trà Đình Bảo <i></i> Nguyễn Hữu Nghĩa</div></div>
 </div>
 <div class="hero-art"><div class="portrait glass"><img src="NG.jpg" alt="Bìa cuốn Chủ nghĩa tư bản và thời đại thông tin trong bộ ảnh của nhóm"></div></div>
 </section>
 <section class="problem">
-<div class="eyebrow">Trạm trả sách tự động</div>
-<h2>Cuốn sách nào cần <em>kiểm tra lại?</em></h2>
+<div class="eyebrow">Bài toán kỹ thuật</div>
+<h2>Nhận dạng <em>tình trạng bìa sách</em></h2>
 <div class="split">
 <div class="samples">
-<figure class="glass"><div class="photo rotated"><img src="v30.jpg" alt="Ảnh 30, bìa sách đạt yêu cầu"></div><figcaption><b class="ok">OK</b>Bìa đạt</figcaption></figure>
-<figure class="glass"><div class="photo"><img src="v1.jpg" alt="Ảnh 01, bìa có nhãn lỗi trong bộ dữ liệu"></div><figcaption><b class="ng">NG</b>Bìa có lỗi</figcaption></figure>
+<figure class="glass"><div class="photo rotated flipped"><img src="v32.jpg" alt="Ảnh 32, bìa sách đạt yêu cầu"></div><figcaption><b class="ok">OK</b>Nhãn gốc</figcaption></figure>
+<figure class="glass"><div class="photo"><img src="v1.jpg" alt="Ảnh 01, bìa có nhãn lỗi trong bộ dữ liệu"></div><figcaption><b class="ng">NG</b>Nhãn gốc</figcaption></figure>
 </div>
 <div class="explain">
-<h3>Mỗi lượt xử lý một cuốn</h3>
+<h3>Ảnh đầu vào</h3>
 <p>Khi cảm biến hồng ngoại báo có sách, băng tải dừng. Camera chụp bìa để máy tính phân loại.</p>
-<h3>Hai nhãn ứng với hai lệnh</h3>
-<p>Với <b class="ok">OK</b>, băng tải đưa sách đi tiếp. Với <b class="ng">NG</b>, bộ điều khiển nhận lệnh đẩy sách sang khay kiểm tra.</p>
-<p class="qualify">Ảnh minh họa mang nhãn do nhóm gán. Nếu máy bỏ sót một bìa NG, cuốn đó sẽ đi theo luồng sách đạt.</p>
+<h3>Quyết định phân loại</h3>
+<p><b class="ok">OK</b> là bìa đạt yêu cầu. Băng tải đưa sách đi tiếp.</p><p><b class="ng">NG</b> là bìa có dấu hiệu hư hỏng. Trạm tách sách để thủ thư kiểm tra.</p>
+<p class="qualify">Mục tiêu là hạn chế sách hỏng đi vào khay sách đạt và giảm số cuốn thủ thư phải kiểm tra thủ công.</p>
 </div></div>
 </section>
-<section class="history">
-<div class="eyebrow">Quá trình phát triển</div>
-<h2>Từ định vị lỗi đến <em>phân loại cả bìa</em></h2>
-<p class="lead">Trạm chỉ cần một quyết định cho mỗi cuốn. Nhóm chuyển từ khoanh vùng từng vết hỏng sang gán một nhãn cho toàn ảnh.</p>
-<div class="timeline">
-<div><b>11/11</b><i></i><h3>YOLO11n</h3><small>Phát hiện vật thể</small><p>Ở ngưỡng 0,35, mô hình chỉ phát hiện 1 trong 39 vết rách trên tập xác thực ban đầu.</p></div>
-<div><b>19/11</b><i></i><h3>YOLO11n-cls</h3><small>Hai lớp, ảnh 448 px</small><p>Nhóm dùng nhãn “bình thường” và “lỗi” để phân loại trực tiếp từng ảnh bìa.</p></div>
-<div><b>19/11</b><i></i><h3>YOLO11n-cls</h3><small>Ba lớp, ảnh 640 px</small><p>Nhóm thử tách lỗi nhẹ và lỗi nặng. Cả hai mức đều cần thủ thư kiểm tra.</p></div>
-<div class="now glass"><b>25/11/2026</b><i></i><h3>YOLO11s-cls</h3><small>Hai lớp, ảnh 640 px</small><p>Nhóm đưa bản v23 vào trạm. Mỗi ảnh nhận một trong hai nhãn OK hoặc NG.</p></div>
-</div>
+<section class="detect">
+<div class="eyebrow">Phương án ban đầu</div>
+<h2>Phát hiện vị trí lỗi bằng <em>YOLO11n</em></h2>
+<div class="split">
+<div class="glass sheet"><table><thead><tr><th>Loại lỗi</th><th>Phát hiện đúng</th><th>Recall</th></tr></thead>
+<tbody><tr class="key"><th>Vết rách</th><td>1/39</td><td>2,56%</td></tr>
+<tr><th>Vết khuyết</th><td>0/53</td><td>0%</td></tr><tr><th>Vết bẩn</th><td>0/65</td><td>0%</td></tr>
+<tr><th>Vết mòn</th><td>0/145</td><td>0%</td></tr></tbody></table></div>
+<div class="explain"><h3>Object Detection</h3><p>Nhóm huấn luyện YOLO11n để khoanh vùng từng vết hỏng và xác định loại lỗi trên bìa.</p>
+<h3>Kết quả trên 54 ảnh xác thực</h3><p>Ở ngưỡng tin cậy 0,35, mô hình chỉ nhận ra một vết rách và bỏ sót toàn bộ vết khuyết, vết bẩn và vết mòn.</p></div></div>
+<p class="under">Tỷ lệ bỏ sót cao khiến nhóm chuyển sang phân loại tình trạng của cả bìa sách.</p>
 </section>
+<section class="choice">
+<div class="eyebrow">Phương án hiện tại</div>
+<h2>Phân loại toàn ảnh bằng <em>YOLO11s-cls</em></h2>
+<div class="split">
+<div class="explain"><h3>Image Classification</h3><p>Mỗi lượt xử lý chỉ có một cuốn sách. Trạm cần biết cuốn nào phải tách ra để kiểm tra, nên nhóm gán một nhãn cho toàn bộ ảnh bìa.</p>
+<h3>Quy tắc chọn nhãn</h3><p>Trạm đệm viền xám để giữ đủ khung hình, sau đó đưa ảnh về 640 × 640 px. Mô hình tính điểm cho hai lớp. Trạm chọn lớp có điểm cao hơn.</p></div>
+<div class="glass sheet score">
+<div class="shot"><div class="square fit"><img src="v9.jpg" alt="Ảnh bìa 09 sau khi đệm vuông"></div><div><h3>Ảnh 09</h3><p>Nhãn gốc <b>NG</b></p><p>Dự đoán <b class="ng">NG</b></p></div></div>
+<table><thead><tr><th>Tình trạng bìa</th><th>Điểm mô hình</th></tr></thead><tbody><tr class="key"><th>NG, có lỗi</th><td>76,94%</td></tr><tr><th>OK, đạt yêu cầu</th><td>23,06%</td></tr></tbody></table>
+</div></div></section>
 <section class="dataset">
-<div class="eyebrow">Dữ liệu v23</div>
-<h2>Nhóm dùng <em>137 trong 195 ảnh</em> để huấn luyện</h2>
+<div class="eyebrow">Dữ liệu phân loại v23</div>
+<h2>Phân bố <em>195 ảnh bìa sách</em></h2>
 <div class="split">
 <div class="sheet glass">
 <table aria-label="Phân bố nhãn bìa trong bộ dữ liệu v23">
@@ -71,158 +82,79 @@ https://universe.roboflow.com/nghia-nguyen-gajwm/book-defect-v23 • https://cre
 <tr class="key"><th>Tổng</th><td>110</td><td>85</td><td>195</td></tr>
 </tbody></table></div>
 <div class="explain">
-<h3>Vai trò của từng tập</h3>
+<h3>Cách chia dữ liệu</h3>
 <p>Nhóm dùng 137 ảnh để cập nhật trọng số, 39 ảnh để chọn phiên bản tốt nhất và 19 ảnh để kiểm tra kết quả nội bộ.</p>
 <h3>Chuẩn bị ảnh</h3>
-<p>Nhóm giữ tỷ lệ ảnh, đổi kích thước cạnh ngắn về 768 px để lưu vào bộ nhớ đệm. Mạng nhận ảnh RGB 640 × 640 px.</p>
+<p>Nhóm giữ tỷ lệ ảnh và đưa cạnh ngắn về 768 px trước khi lưu đệm. Khi huấn luyện, nhóm lật ảnh ngẫu nhiên và thay đổi màu sắc, tỷ lệ.</p>
 </div></div>
 <p class="under">195 tệp ảnh đều khác nhau. Vì thiếu mã từng cuốn, một cuốn sách vẫn có thể xuất hiện ở nhiều tập.</p>
 </section>
-<section class="network">
-<div class="eyebrow">YOLO11s-cls với 5.445.570 tham số</div>
-<h2>Mạng trích xuất đặc trưng <em>từ ảnh bìa</em></h2>
-<div class="pipeline">
-<figure><div class="square fit"><img src="v19.jpg" alt="Ảnh 19 đã đệm vuông"></div><figcaption>Ảnh 19<small>640 × 640 × 3</small></figcaption></figure>
-<figure><div class="layer"><canvas id="map4" width="80" height="80" aria-label="Mức kích hoạt ở tầng C3k2 thứ hai"></canvas></div><figcaption>C3k2<small>80 × 80 × 256</small></figcaption></figure>
-<figure><div class="layer"><canvas id="map6" width="40" height="40" aria-label="Mức kích hoạt ở tầng C3k2 thứ ba"></canvas></div><figcaption>C3k2<small>40 × 40 × 256</small></figcaption></figure>
-<figure><div class="layer"><canvas id="map9" width="20" height="20" aria-label="Mức kích hoạt ở tầng C2PSA"></canvas></div><figcaption>C2PSA<small>20 × 20 × 512</small></figcaption></figure>
-</div>
-<div class="duo">
-<div><h3>Các khối C3k2</h3><p>Các lớp tích chập kết hợp đặc trưng lân cận. Qua các tầng, lưới đặc trưng thu nhỏ dần, mỗi ô tổng hợp thông tin từ vùng ảnh rộng hơn.</p></div>
-<div><h3>Khối chú ý C2PSA</h3><p>Khối này liên kết thông tin giữa các vị trí trên lưới 20 × 20. Mỗi vị trí có 512 giá trị đặc trưng.</p></div>
-</div>
-<p class="under">Vùng sáng biểu thị mức kích hoạt lớn trong từng tầng. Các bản đồ này không xác định vị trí vết hỏng.</p>
-</section>
-<section class="head">
-<div class="eyebrow">Đầu phân loại trên ảnh 19</div>
-<h2>Vì sao máy chọn <em>NG</em> cho ảnh này?</h2>
+<section class="specs">
+<div class="eyebrow">Cấu hình huấn luyện</div>
+<h2>Thông số <em>YOLO11s-cls</em></h2>
 <div class="split">
-<div class="explain">
-<h3>Từ bản đồ đến 1.280 giá trị</h3>
-<p>Phép tích chập 1 × 1 tăng số kênh từ 512 lên 1.280. Mạng lấy giá trị trung bình của 400 vị trí trong mỗi kênh để thu được một vector cho cả bìa.</p>
-<h3>Từ vector đến hai điểm</h3>
-<p>Lớp tuyến tính tạo một điểm thô cho mỗi nhãn. Softmax chuyển hai điểm này thành hai tỷ lệ có tổng bằng 100%.</p>
-</div>
-<div class="glass sheet score">
-<div class="shot"><div class="square fit"><img src="v19.jpg" alt="Bìa Bài tập Cơ học, ảnh xác thực 19"></div><div><h3>Ảnh 19</h3><p>Nhãn gốc <b class="ng">NG</b></p><p>Máy dự đoán <b class="ng">NG</b></p></div></div>
-<table><thead><tr><th>Lớp</th><th>Điểm thô</th><th>Softmax</th></tr></thead>
-<tbody><tr class="key"><th>NG</th><td>2,2471</td><td>98,58%</td></tr><tr><th>OK</th><td>−1,9904</td><td>1,42%</td></tr></tbody></table>
-</div></div>
-<p class="under">Ở chế độ Direct, trạm lấy lớp có điểm cao nhất. Điểm 98,58% mô tả dự đoán cho riêng ảnh 19.</p>
-</section>
-<section class="tuning">
-<div class="eyebrow">Học chuyển giao</div>
-<h2>Nhóm tinh chỉnh <em>YOLO11s-cls</em> như thế nào?</h2>
-<p class="lead">Nhóm dùng trọng số có sẵn làm điểm khởi đầu và tinh chỉnh mạng cho hai lớp OK và NG.</p>
-<div class="split">
-<div class="explain">
-<h3>Học từ các ảnh đã gán nhãn</h3>
-<p>Mỗi lô gồm 8 ảnh. Hàm mất mát cross-entropy tăng khi mạng gán xác suất thấp cho nhãn đúng. Lan truyền ngược tính gradient để AdamW cập nhật trọng số.</p>
-<h3>Hạn chế học thuộc</h3>
-<p>Nhóm lật ảnh ngẫu nhiên, thay đổi màu sắc và tỷ lệ. Khi huấn luyện, dropout tắt từng đầu vào của lớp tuyến tính với xác suất 30%.</p>
-</div>
-<div class="sheet glass compact">
-<table aria-label="Cấu hình tinh chỉnh"><tbody>
-<tr><th>Bộ tối ưu</th><td>AdamW</td></tr>
+<div><h3>Mô hình</h3><div class="glass sheet"><table><tbody><tr><th>Tác vụ</th><td>Phân loại ảnh</td></tr>
+<tr><th>Số lớp</th><td>2 (NG, OK)</td></tr>
+<tr><th>Đầu vào RGB</th><td>640 × 640 px</td></tr>
+<tr><th>Số tham số</th><td>5.445.570</td></tr>
+<tr><th>Trọng số ban đầu</th><td>yolo11s-cls.pt</td></tr></tbody></table></div></div>
+<div><h3>Huấn luyện</h3><div class="glass sheet"><table><tbody><tr><th>Bộ tối ưu</th><td>AdamW</td></tr>
 <tr><th>Tốc độ học cơ sở</th><td>0,00025</td></tr>
-<tr><th>Lịch tốc độ học</th><td>Khởi động 3 vòng, rồi giảm theo hàm cos</td></tr>
-<tr><th>Weight decay</th><td>0,005</td></tr>
-<tr><th>Giới hạn huấn luyện</th><td>80 vòng</td></tr>
-<tr><th>Thời gian trên RTX 3050</th><td>398,42 giây</td></tr>
-</tbody></table>
-</div></div>
-</section>
+<tr><th>Kích thước lô</th><td>8 ảnh</td></tr>
+<tr><th>Dropout</th><td>30%</td></tr>
+<tr><th>Số epoch tối đa</th><td>80</td></tr></tbody></table></div></div>
+</div><p class="under">Nhóm tinh chỉnh mô hình trên GPU NVIDIA GeForce RTX 3050 6 GB trong 6 phút 38 giây.</p></section>
 <section class="training">
-<div class="eyebrow">Đường học qua 31 vòng huấn luyện</div>
-<h2>Độ chính xác đạt đỉnh ở <em>vòng 6</em></h2>
+<div class="eyebrow">Kết quả huấn luyện</div>
+<h2>Độ chính xác Top-1 đạt <em>94,87% ở epoch 6</em></h2>
 <div class="split">
 <div class="graph glass">
 <div class="graph-top"><strong>Độ chính xác Top-1 trên 39 ảnh</strong><b>94,87%</b></div>
 <svg id="curve" viewBox="0 0 640 254" role="img" aria-label="Độ chính xác từ 71,80% ở vòng 1 lên 94,87% ở vòng 6 và kết thúc ở 87,18% tại vòng 31"></svg>
-<table><thead><tr><th>Vòng</th><th>Loss huấn luyện</th><th>Loss xác thực</th></tr></thead><tbody>
+<table><thead><tr><th>Epoch</th><th>Loss huấn luyện</th><th>Loss xác thực</th></tr></thead><tbody>
 <tr class="key"><th>6</th><td>0,161</td><td>0,240</td></tr>
 <tr><th>31</th><td>0,017</td><td>0,716</td></tr></tbody></table>
 </div>
 <div class="explain">
-<h3>Vì sao dừng ở vòng 31?</h3>
-<p>Mạng dự đoán đúng 37/39 ảnh ở vòng 6. Sau 25 vòng liên tiếp không vượt mốc này, quá trình huấn luyện dừng sớm.</p>
-<h3>Dấu hiệu học quá khớp</h3>
-<p>Đến vòng 31, loss huấn luyện thấp hơn nhưng loss xác thực cao hơn. Độ chính xác còn 87,18%. Nhóm giữ trọng số ở vòng 6.</p>
+<h3>Dừng sớm ở epoch 31</h3>
+<p>Mô hình dự đoán đúng 37/39 ảnh xác thực ở epoch 6. Quá trình huấn luyện dừng sau 25 epoch tiếp theo không cải thiện kết quả.</p>
+<h3>Lựa chọn trọng số</h3>
+<p>Đến epoch 31, độ chính xác trên tập xác thực giảm còn 87,18%. Nhóm sử dụng trọng số ở epoch 6 cho trạm phân loại.</p>
 </div></div>
 </section>
-<section class="protocol">
-<div class="eyebrow">Ba lần đánh giá trên tập xác thực</div>
-<h2>Vì sao có lúc đúng <em>37/39</em>, có lúc đúng 36/39?</h2>
-<div class="sheet glass wide">
-<table aria-label="Ba cách đánh giá cùng mô hình trên 39 ảnh xác thực"><thead><tr><th>Phép đánh giá</th><th>Ảnh đầu vào và cách chọn nhãn</th><th>Đúng</th><th>Độ chính xác</th></tr></thead>
-<tbody>
-<tr><th>Trong huấn luyện</th><td>Ảnh đã chuẩn bị, Top-1 ở vòng 6</td><td>37/39</td><td>94,87%</td></tr>
-<tr><th>Chạy lại trên ảnh gốc</th><td>Cắt giữa ảnh, chọn NG nếu điểm ≥ 50%</td><td>36/39</td><td>92,31%</td></tr>
-<tr class="key"><th>Theo mã của trạm</th><td>Đệm vuông toàn ảnh, chọn Top-1</td><td>36/39</td><td>92,31%</td></tr>
-</tbody></table></div>
-<div class="duo"><div><h3>Chọn trọng số</h3><p>Nhóm dùng kết quả trong huấn luyện để chọn vòng 6. Ở bước này, ảnh đã qua khâu chuẩn bị với cạnh ngắn 768 px.</p></div>
-<div><h3>Đánh giá cách trạm xử lý ảnh</h3><p>Nhóm dùng lại 39 ảnh gốc với mã tiền xử lý của trạm. Chênh lệch một ảnh chưa đủ để quy nguyên nhân cho riêng bước đổi kích thước.</p></div></div>
-</section>
-<section class="preprocess">
-<div class="eyebrow">Tiền xử lý trước khi suy luận</div>
-<h2>Hai cách xử lý cho <em>hai nhãn khác nhau</em></h2>
-<div class="compare">
-<figure class="glass"><div class="square crop"><img src="v9.jpg" alt="Ảnh 09 sau khi cắt giữa"></div><figcaption><b>Cắt giữa</b><span>NG 45,33%</span></figcaption></figure>
-<figure class="glass"><div class="square fit"><img src="v9.jpg" alt="Ảnh 09 giữ đủ khung, đệm xám hai bên"></div><figcaption><b>Đệm vuông</b><span>NG 76,94%</span></figcaption></figure>
-<div class="explain"><h3>Ảnh 09 có nhãn NG</h3><p>Cắt giữa làm mất hai dải ở đầu và cuối ảnh. Mạng chọn OK. Khi trạm đệm xám hai bên để giữ toàn bộ khung hình, mạng chọn NG.</p>
-<h3>Ảnh 10 đổi theo chiều ngược lại</h3><p>Điểm NG giảm từ 74,32% xuống 40,04%. Mạng bỏ sót ảnh 10 khi đệm vuông.</p></div>
-</div>
-<p class="under">Nhóm chạy cả hai cách trên CPU với cùng trọng số và kích thước 640 × 640 px. Mỗi cách đều phân loại đúng 36/39 ảnh.</p>
-</section>
-<section class="results">
-<div class="eyebrow">So sánh trên cùng 39 ảnh xác thực</div>
-<h2>YOLO11s-cls đạt <em>F1 cao nhất</em> cho lớp NG</h2>
-<div class="sheet glass wide">
-<table aria-label="Kết quả 3 mô hình, NG là lớp dương"><thead><tr><th>Mô hình</th><th>Đúng</th><th>Bỏ sót NG</th><th>Báo nhầm</th><th>Recall NG</th><th>F1 NG</th></tr></thead><tbody>
-<tr><th>YOLO11n-cls, 448 px</th><td>29/39</td><td>8</td><td>2</td><td>57,9%</td><td>68,8%</td></tr>
-<tr><th>HOG + SVM, 128 px</th><td>32/39</td><td>2</td><td>5</td><td>89,5%</td><td>82,9%</td></tr>
-<tr class="key"><th>YOLO11s-cls, 640 px</th><td>36/39</td><td>3</td><td>0</td><td>84,2%</td><td>91,4%</td></tr>
-</tbody></table></div>
-<div class="duo">
-<div><h3>SVM phát hiện thêm một bìa lỗi</h3><p>Nhóm dùng đặc trưng hướng cạnh HOG trên ảnh xám và chuẩn hóa theo tập huấn luyện. SVM nhận ra 17/19 bìa lỗi nhưng báo nhầm 5 bìa đạt.</p></div>
-<div><h3>YOLO11s-cls ít báo nhầm hơn</h3><p>Bản v23 nhận đúng cả 20 bìa đạt. Hai bản YOLO khác cả dữ liệu huấn luyện lẫn độ phân giải, nên chưa thể tách riêng tác động của kích thước mạng.</p></div>
-</div>
-</section>
-<section class="mistakes">
-<div class="eyebrow">Phân tích lỗi với cách xử lý của trạm</div>
-<h2>Mô hình bỏ sót <em>3 trong 19 bìa lỗi</em></h2>
-<div class="error-grid">
-<div>
+<section class="validation">
+<div class="eyebrow">Đánh giá trên 39 ảnh xác thực</div>
+<h2>Ma trận nhầm lẫn và <em>chỉ số phân loại</em></h2>
+<div class="split"><div>
 <table class="matrix" aria-label="Ma trận nhầm lẫn với hàng là nhãn thật và cột là dự đoán của mô hình">
 <thead><tr><th>Nhãn thật</th><th>Máy chọn NG</th><th>Máy chọn OK</th></tr></thead>
 <tbody><tr><th>NG</th><td class="right">16</td><td class="miss">3</td></tr><tr><th>OK</th><td>0</td><td class="right">20</td></tr></tbody>
 </table>
-<div class="duo"><div><h3>Precision NG <em>100%</em></h3><p>Cả 16 ảnh máy chọn NG đều có nhãn NG.</p></div><div><h3>Recall NG <em>84,2%</em></h3><p>Máy phát hiện 16 trong 19 ảnh NG thực tế.</p></div></div>
-</div>
-<figure class="glass"><div class="photo"><img src="v2.jpg" alt="Mặt sau cuốn sách, ảnh xác thực 02"></div><figcaption><b>Ảnh 02</b><b class="ng">Nhãn NG</b></figcaption></figure>
-<div class="explain"><h3>Trường hợp bỏ sót</h3><p>Ảnh 02 có nhãn NG. Điểm mô hình gán cho lớp OK lên tới <b>99,07%</b>.</p><p>Chỉ kiểm tra lại các ảnh có hai điểm gần nhau sẽ bỏ qua trường hợp này.</p></div>
+</div><div class="glass sheet"><table><tbody><tr><th>Độ chính xác (Top-1)</th><td>92,31%</td></tr>
+<tr><th>Precision lớp NG</th><td>100%</td></tr>
+<tr><th>Recall lớp NG</th><td>84,21%</td></tr>
+<tr><th>F1 lớp NG</th><td>91,43%</td></tr></tbody></table></div></div>
+<p class="under">Khi chạy lại ảnh gốc với bước đệm vuông của trạm, mô hình nhận đúng 36/39 ảnh. Cả 3 trường hợp sai đều là bìa lỗi mà máy xếp vào lớp OK.</p></section>
+<section class="examples">
+<div class="eyebrow">Ví dụ trên tập xác thực</div>
+<h2>Kết quả dự đoán và <em>độ tin cậy</em></h2>
+<div class="gallery">
+<figure class="glass"><div class="photo "><img src="v19.jpg" alt="Ảnh 19 có nhãn NG"></div><figcaption><span>Ảnh 19 &nbsp; / &nbsp; Nhãn NG</span><strong class="ok">Đúng</strong></figcaption><div class="confidence">Dự đoán NG<b>98,58%</b></div></figure>
+<figure class="glass"><div class="photo rotated"><img src="v30.jpg" alt="Ảnh 30 có nhãn OK"></div><figcaption><span>Ảnh 30 &nbsp; / &nbsp; Nhãn OK</span><strong class="ok">Đúng</strong></figcaption><div class="confidence">Dự đoán OK<b>99,56%</b></div></figure>
+<figure class="glass"><div class="photo "><img src="v2.jpg" alt="Ảnh 02 có nhãn NG"></div><figcaption><span>Ảnh 02 &nbsp; / &nbsp; Nhãn NG</span><strong class="ng">Sai</strong></figcaption><div class="confidence">Dự đoán OK<b>99,07%</b></div></figure>
 </div>
 </section>
-<section class="camera">
-<div class="eyebrow">Camera tại trạm ngày 26/11/2026</div>
-<h2>Cùng một mẫu bìa, <em>hai kết quả</em> sau 20 giây</h2>
-<div class="compare">
-<figure class="glass"><div class="frame"><img src="s23.jpg" alt="Khung hình đầu tại trạm"></div><figcaption><b class="ok">OK 59,3%</b>Đi tiếp</figcaption></figure>
-<figure class="glass"><div class="frame"><img src="s24.jpg" alt="Khung hình sau 20 giây"></div><figcaption><b class="ng">NG 73,7%</b>Tách sách</figcaption></figure>
-<div class="explain"><h3>Vị trí bìa và phần nền thay đổi</h3><p>Hai khung hình cho hai lệnh khác nhau. Nhóm chưa có nhãn kiểm tra thủ công để xác định lượt nào đúng.</p><h3 class="speed">192,9 ms</h3><p>Thời gian suy luận trung vị trên CPU trong 52 lượt Direct dùng bản v23.</p></div>
-</div>
-<p class="under">Máy tính gửi lệnh qua ESP32 cầu nối đến bộ điều khiển băng tải. Nhật ký chưa xác nhận sách thực sự đến khay nào.</p>
-</section>
-<section class="closing">
-<div class="eyebrow">Kết luận và hướng kiểm chứng</div>
-<h2>Độ chính xác trên <em>sách mới</em> vẫn cần kiểm chứng</h2>
+<section class="conclusion">
+<div class="eyebrow">Kết quả kiểm tra nội bộ</div>
+<h2>YOLO11s-cls phân loại đúng <em>19/19 ảnh</em></h2>
 <div class="split">
-<div class="finish glass"><strong>19/19</strong><h3>ảnh kiểm tra nội bộ đúng nhãn</h3>
-<table><tbody><tr><th>Bìa có lỗi</th><td>15/15</td></tr><tr><th>Bìa đạt</th><td>4/4</td></tr></tbody></table>
-</div>
-<div class="explain"><h3>Giới hạn của kết quả</h3><p>Tập kiểm tra chỉ có 4 bìa đạt. Trên tập xác thực, YOLO11s-cls vẫn bỏ sót 3 bìa lỗi dù không báo nhầm bìa đạt nào.</p>
-<h3>Thử nghiệm tiếp theo tại trạm</h3><p>Nhóm đề xuất gắn mã cho từng cuốn và dành riêng sách mới để đánh giá. Mỗi lượt cần đối chiếu nhãn của thủ thư với dự đoán của máy và khay sách thực sự đi vào.</p>
-</div></div>
+<div class="sheet glass"><table><thead><tr><th>Nhãn gốc</th><th>Số ảnh</th><th>Đúng</th><th>Sai</th></tr></thead><tbody>
+<tr><th>Bìa lỗi (NG)</th><td>15</td><td>15</td><td>0</td></tr>
+<tr><th>Bìa đạt (OK)</th><td>4</td><td>4</td><td>0</td></tr>
+<tr class="key"><th>Tổng</th><td>19</td><td>19</td><td>0</td></tr></tbody></table></div>
+<div class="explain"><h3>Kết quả trên tập kiểm tra</h3><p>Mô hình nhận đúng cả 15 bìa lỗi và 4 bìa đạt. Tập kiểm tra còn nhỏ, đặc biệt ở lớp OK.</p>
+<h3>Ứng dụng tại trạm</h3><p>Nhóm dùng YOLO11s-cls để chọn lệnh đi tiếp hoặc tách sách. Thời gian suy luận trung vị trên CPU là <b>192,9 ms</b> trong 52 lượt.</p></div>
+</div><p class="under">Để đánh giá độ chính xác khi vận hành, nhóm cần kiểm tra thêm trên các cuốn sách mới tại trạm.</p>
 </section>
 </main>
 <footer>

@@ -38,16 +38,6 @@ curve.innerHTML='<defs><linearGradient id="wash" x1="0" y1="0" x2="0" y2="1"><st
  [1,6,11,16,21,26,31].map(n=>`<text x="${x(n-1)}" y="241" text-anchor="middle">${n}</text>`).join('')+
  `<polygon points="58,212 ${line} 616,212" fill="url(#wash)"/><polyline points="${line}" stroke="#6547c6" stroke-width="3.5" fill="none" stroke-linejoin="round"/>
  <path d="M${x(5)} ${y(acc[5])}V212" stroke="#6942cd" stroke-dasharray="4 4" opacity=".6"/><circle id="marker" cx="${x(5)}" cy="${y(acc[5])}" r="7" fill="#6441cb" stroke="white" stroke-width="3"/>`;
-for(const [id,values] of Object.entries(experiment.maps)){
- const c=$('map'+id),cx=c.getContext('2d'),img=cx.createImageData(c.width,c.height);
- const pal=[[9,27,78],[20,73,171],[21,157,226],[77,228,229],[240,255,238]];
- values.forEach((v,i)=>{
-  const p=Math.pow(v/255,.78)*4,a=Math.min(3,Math.floor(p)),t=p-a;
-  for(let j=0;j<3;j++)img.data[4*i+j]=pal[a][j]*(1-t)+pal[a+1][j]*t;
-  img.data[4*i+3]=255;
- });cx.putImageData(img,0,0);
-}
-
 const navigate=bindDeck(slides,commitSlide);
 function go(n,hash=true){navigate(n,hash)}
 go(location.hash.slice(1),false);
